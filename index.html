@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Diplomacy Chat</title>
+<style>
+/* ── Reset & base ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Design tokens ─────────────────────────────────────────── */
+:root {
+  --bg:       #08080f;
+  --surface:  #12121f;
+  --surface2: #1c1c2e;
+  --border:   #28284a;
+  --gold:     #c9a84c;
+  --gold-dim: #6b5820;
+  --text:     #e4e4f0;
+  --text-dim: #7878a0;
+  --green:    #3aaa6a;
+  --red:      #c44;
+}
+
+/* ── Screens ───────────────────────────────────────────────── */
+.screen {
+  display: none;
+  height: 100dvh;  /* shrinks when keyboard opens on mobile */
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ════════════════════════════════════════════════════════════
+   JOIN SCREEN
+   ════════════════════════════════════════════════════════════ */
+#join {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 20%, #1a1a40 0%, var(--bg) 65%);
+}
+
+.join-logo {
+  font-size: 2.8rem;
+  margin-bottom: 4px;
+}
+.join-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+.join-sub {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.25em;
+  text-align: center;
+  margin-bottom: 36px;
+}
+.join-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.country-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 28px;
+}
+
+.cbtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+}
+.cbtn:not(.taken):active {
+  background: var(--surface2);
+  border-color: var(--gold);
+  transform: scale(0.97);
+}
+.cbtn.taken {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.cbtn .flag { font-size: 1.5rem; line-height: 1; }
+.cbtn .cinfo { display: flex; flex-direction: column; }
+.cbtn .cname { font-size: 0.85rem; font-weight: 600; }
+.cbtn .ctaken { font-size: 0.68rem; color: var(--text-dim); margin-top: 1px; }
+
+.join-status {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+.join-status.error { color: var(--red); }
+
+/* ════════════════════════════════════════════════════════════
+   SHARED TOPBAR
+   ════════════════════════════════════════════════════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.topbar-back {
+  background: none; border: none;
+  color: var(--gold);
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 4px 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  min-width: 30px;
+}
+.topbar-title {
+  flex: 1;
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-sub {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.topbar-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.topbar-icon-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 1.15rem;
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.topbar-icon-btn:active { background: var(--surface2); }
+
+/* ════════════════════════════════════════════════════════════
+   LIST SCREEN
+   ════════════════════════════════════════════════════════════ */
+.conv-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.conv-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s;
+}
+.conv-item:active { background: var(--surface2); }
+
+.conv-avatar {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.conv-info { flex: 1; min-width: 0; }
+.conv-name {
+  font-weight: 600; font-size: 0.88rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.conv-preview {
+  font-size: 0.76rem; color: var(--text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 3px;
+}
+.conv-meta {
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 5px;
+  flex-shrink: 0;
+}
+.conv-time { font-size: 0.68rem; color: var(--text-dim); }
+.badge {
+  background: var(--gold); color: #000;
+  font-size: 0.65rem; font-weight: 800;
+  min-width: 18px; height: 18px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 5px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  padding: 40px 24px;
+  line-height: 1.7;
+}
+
+/* ════════════════════════════════════════════════════════════
+   CHAT SCREEN
+   ════════════════════════════════════════════════════════════ */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msg-wrap { display: flex; flex-direction: column; }
+.msg-wrap.mine { align-items: flex-end; }
+.msg-wrap.theirs { align-items: flex-start; }
+
+.msg-sender {
+  font-size: 0.68rem; font-weight: 700;
+  margin-bottom: 2px;
+  padding: 0 10px;
+}
+.msg-bubble {
+  max-width: 78%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.msg-wrap.mine .msg-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom-right-radius: 4px;
+}
+.msg-wrap.theirs .msg-bubble {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  border-left-width: 3px;  /* color set inline per sender */
+}
+.msg-ts {
+  font-size: 0.64rem; color: var(--text-dim);
+  margin-top: 3px;
+  padding: 0 10px;
+}
+.sys-msg {
+  text-align: center;
+  font-size: 0.73rem; color: var(--text-dim);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* ── Input bar ─────────────────────────────────────────────── */
+.input-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.msg-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 15px;
+  color: var(--text);
+  font-size: 16px;   /* ≥16px prevents iOS auto-zoom */
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  max-height: 120px;
+  line-height: 1.4;
+}
+.msg-input::placeholder { color: var(--text-dim); }
+.send-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--gold); border: none;
+  color: #000; font-size: 1rem;
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+}
+.send-btn:active { opacity: 0.75; }
+
+/* ════════════════════════════════════════════════════════════
+   NEW CHAT MODAL (bottom sheet)
+   ════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 100;
+  align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-sheet {
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  padding: 20px 18px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  width: 100%;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 18px;
+}
+.modal-title {
+  font-size: 1rem; font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 4px;
+}
+.modal-hint {
+  font-size: 0.75rem; color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 16px;
+}
+.modal-list {
+  flex: 1; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 16px;
+}
+.modal-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface2);
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.12s;
+}
+.modal-item.selected {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.07);
+}
+.modal-item.offline { opacity: 0.38; cursor: default; pointer-events: none; }
+.modal-item .flag { font-size: 1.4rem; }
+.modal-item .mi-info { flex: 1; }
+.modal-item .mi-name { font-size: 0.88rem; font-weight: 600; }
+.modal-item .mi-status { font-size: 0.7rem; color: var(--text-dim); margin-top: 1px; }
+.modal-item .mi-check { color: var(--gold); font-size: 1.1rem; }
+
+.modal-confirm {
+  padding: 14px;
+  border-radius: 14px; border: none;
+  background: var(--gold); color: #000;
+  font-size: 0.9rem; font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+}
+.modal-confirm:disabled { opacity: 0.35; cursor: default; }
+.modal-confirm:not(:disabled):active { opacity: 0.8; }
+
+/* ════════════════════════════════════════════════════════════
+   TOAST
+   ════════════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%; transform: translateX(-50%) translateY(12px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     JOIN SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="join" class="screen active">
+  <div class="join-logo">🗺️</div>
+  <div class="join-title">DIPLOMACY</div>
+  <div class="join-sub">CHAT DIPLOMÁTICO</div>
+  <div class="join-label">Elige tu nación</div>
+  <div id="country-grid" class="country-grid"></div>
+  <div id="join-status" class="join-status">Contactando con el servidor…</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LIST SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="list" class="screen">
+  <div class="topbar">
+    <div id="list-dot" class="topbar-dot"></div>
+    <div id="list-title" class="topbar-title">Conversaciones</div>
+    <button class="topbar-icon-btn" onclick="openModal()" title="Nueva conversación">＋</button>
+  </div>
+  <div id="conv-list" class="conv-list">
+    <div class="empty-state">Cargando conversaciones…</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CHAT SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="chat" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showList()">‹</button>
+    <div style="flex:1;min-width:0">
+      <div id="chat-title" class="topbar-title"></div>
+      <div id="chat-sub" class="topbar-sub"></div>
+    </div>
+  </div>
+  <div id="messages" class="messages"></div>
+  <div class="input-bar">
+    <textarea id="msg-input" class="msg-input" rows="1"
+      placeholder="Escribe un mensaje…" maxlength="1000"></textarea>
+    <button class="send-btn" onclick="sendMessage()">▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     NEW CHAT MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div id="modal" class="modal-overlay" onclick="handleModalClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva conversación</div>
+    <div class="modal-hint">Selecciona uno o varios países</div>
+    <div id="modal-list" class="modal-list"></div>
+    <button id="modal-confirm" class="modal-confirm" onclick="createConv()" disabled>
+      Iniciar conversación
+    </button>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════════
+const FLAGS = {
+  England: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', France: '🇫🇷', Germany: '🇩🇪',
+  Austria: '🇦🇹', Italy: '🇮🇹', Russia: '🇷🇺', Turkey: '🇹🇷'
+};
+const COLORS = {
+  England: '#c41e3a', France: '#2a52be', Germany: '#888888',
+  Austria: '#cc3300', Italy: '#009246', Russia: '#aaaacc', Turkey: '#e30a17'
+};
+
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+let ws = null;
+let myCountry = null;
+let allCountries = [];
+let activeCountries = [];
+let convs = {};          // key → { key, name, participants:[], messages:[] }
+let currentKey = null;
+let unread = {};         // key → count
+let newChatSel = new Set();
+
+// ══════════════════════════════════════════════════════════
+// WEBSOCKET
+// ══════════════════════════════════════════════════════════
+function connect(country) {
+  myCountry = country;
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ type: 'join', country }));
+  };
+
+  ws.onmessage = ({ data }) => {
+    try { handle(JSON.parse(data)); } catch (e) { console.error(e); }
+  };
+
+  ws.onclose = () => {
+    toast('⚠ Conexión perdida. Reconectando…');
+    setTimeout(() => { if (ws.readyState !== WebSocket.OPEN) connect(myCountry); }, 3000);
+  };
+
+  ws.onerror = () => ws.close();
+}
+
+function handle(msg) {
+  switch (msg.type) {
+    case 'joined':
+      allCountries = msg.all;
+      activeCountries = msg.active;
+      ensurePublicConv();
+      msg.history.forEach(addMsgToConv);
+      showList();
+      break;
+
+    case 'error':
+      toast('⚠ ' + msg.text);
+      // Re-enable join buttons
+      document.querySelectorAll('.cbtn').forEach(b => b.disabled = false);
+      break;
+
+    case 'message':
+      addMsgToConv(msg);
+      if (msg.key !== currentKey) {
+        unread[msg.key] = (unread[msg.key] || 0) + 1;
+        renderConvList();
+      } else {
+        appendMsgEl(msg);
+        scrollBottom();
+        renderConvList();  // refresh preview
+      }
+      break;
+
+    case 'country_joined':
+      activeCountries = msg.active;
+      toast(`${FLAGS[msg.country] || ''} ${msg.country} se ha conectado`);
+      renderConvList();
+      updateChatSub();
+      break;
+
+    case 'country_left':
+      activeCountries = msg.active;
+      toast(`${FLAGS[msg.country] || ''} ${msg.country} se ha desconectado`);
+      renderConvList();
+      updateChatSub();
+      break;
+
+    case 'reset':
+      // Server reset history — clear local state
+      Object.keys(convs).forEach(k => { convs[k].messages = []; });
+      if (currentKey) renderMessages();
+      renderConvList();
+      toast('El historial ha sido borrado.');
+      break;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// CONVERSATION HELPERS
+// ══════════════════════════════════════════════════════════
+function convKey(participants) {
+  return [...new Set(participants)].sort().join('|');
+}
+
+function ensurePublicConv() {
+  if (!convs['public']) {
+    convs['public'] = { key: 'public', name: '📢 Prensa Pública', participants: [], messages: [] };
+  }
+}
+
+function ensureConv(key, fromMsg) {
+  if (convs[key]) return;
+  if (key === 'public') { ensurePublicConv(); return; }
+  const parts = key.split('|');
+  const others = parts.filter(c => c !== myCountry);
+  convs[key] = {
+    key,
+    name: others.map(c => `${FLAGS[c] || ''} ${c}`).join(', '),
+    participants: parts,
+    messages: []
+  };
+}
+
+function addMsgToConv(msg) {
+  ensureConv(msg.key, msg);
+  convs[msg.key].messages.push(msg);
+}
+
+// ══════════════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showList() {
+  currentKey = null;
+  const dot = document.getElementById('list-dot');
+  dot.style.background = COLORS[myCountry] || '#888';
+  document.getElementById('list-title').textContent =
+    `${FLAGS[myCountry] || ''} ${myCountry}`;
+  renderConvList();
+  showScreen('list');
+}
+
+function showChat(key) {
+  currentKey = key;
+  unread[key] = 0;
+  const conv = convs[key];
+  document.getElementById('chat-title').textContent = conv.name;
+  updateChatSub();
+  renderMessages();
+  showScreen('chat');
+  scrollBottom();
+  document.getElementById('msg-input').focus();
+  renderConvList();  // refresh badges
+}
+
+function updateChatSub() {
+  if (!currentKey) return;
+  const conv = convs[currentKey];
+  if (!conv) return;
+  const others = conv.participants.filter(c => c !== myCountry);
+  if (others.length === 0) {
+    document.getElementById('chat-sub').textContent = 'Canal público';
+    return;
+  }
+  const parts = others.map(c =>
+    activeCountries.includes(c)
+      ? `<span style="color:var(--green)">● ${FLAGS[c]}</span>`
+      : `<span style="color:var(--text-dim)">○ ${FLAGS[c]}</span>`
+  ).join('  ');
+  document.getElementById('chat-sub').innerHTML = parts;
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER CONV LIST
+// ══════════════════════════════════════════════════════════
+function renderConvList() {
+  const el = document.getElementById('conv-list');
+  const sorted = Object.values(convs).sort((a, b) => {
+    if (a.key === 'public') return -1;
+    if (b.key === 'public') return 1;
+    const aT = a.messages.at(-1)?.ts || '';
+    const bT = b.messages.at(-1)?.ts || '';
+    return bT.localeCompare(aT);
+  });
+
+  if (sorted.length === 0) {
+    el.innerHTML = '<div class="empty-state">Aún no hay conversaciones.<br>Pulsa <b>＋</b> para empezar un canal privado.</div>';
+    return;
+  }
+
+  el.innerHTML = sorted.map(conv => {
+    const last = conv.messages.at(-1);
+    const preview = last
+      ? esc(last.from === myCountry ? `Tú: ${last.text}` : `${last.from}: ${last.text}`)
+      : '<i>Sin mensajes</i>';
+    const badgeCount = unread[conv.key] || 0;
+    const badge = badgeCount ? `<div class="badge">${badgeCount}</div>` : '';
+    const ts = last?.ts || '';
+    const avatar = conv.key === 'public' ? '📢' : getAvatar(conv);
+    const borderColor = conv.key === 'public' ? 'var(--gold-dim)' : getConvColor(conv);
+
+    return `<div class="conv-item" onclick="showChat('${conv.key}')">
+      <div class="conv-avatar" style="border-color:${borderColor}">${avatar}</div>
+      <div class="conv-info">
+        <div class="conv-name">${conv.name}</div>
+        <div class="conv-preview">${preview}</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">${ts}</div>
+        ${badge}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getAvatar(conv) {
+  const others = conv.participants.filter(c => c !== myCountry);
+  return others.slice(0, 2).map(c => FLAGS[c] || '?').join('') || '?';
+}
+
+function getConvColor(conv) {
+  const others = conv.participants.filter(c => c !== myCountry);
+  return others.length === 1 ? (COLORS[others[0]] || '#888') : '#c9a84c';
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER MESSAGES
+// ══════════════════════════════════════════════════════════
+function renderMessages() {
+  const el = document.getElementById('messages');
+  const conv = convs[currentKey];
+  if (!conv) { el.innerHTML = ''; return; }
+  if (conv.messages.length === 0) {
+    el.innerHTML = '<div class="sys-msg" style="margin-top:20px">Conversación iniciada. Di algo.</div>';
+    return;
+  }
+  el.innerHTML = conv.messages.map(m => msgHTML(m)).join('');
+}
+
+function appendMsgEl(msg) {
+  const el = document.getElementById('messages');
+  // Remove "no messages" placeholder if present
+  const ph = el.querySelector('.sys-msg');
+  if (ph) ph.remove();
+  el.insertAdjacentHTML('beforeend', msgHTML(msg));
+}
+
+function msgHTML(msg) {
+  const mine = msg.from === myCountry;
+  const color = COLORS[msg.from] || '#888';
+  const senderEl = mine ? '' :
+    `<div class="msg-sender" style="color:${color}">${FLAGS[msg.from] || ''} ${msg.from}</div>`;
+  const leftBorder = mine ? '' : `border-left-color:${color};`;
+  const textEsc = esc(msg.text);
+  return `<div class="msg-wrap ${mine ? 'mine' : 'theirs'}">
+    ${senderEl}
+    <div class="msg-bubble" style="${leftBorder}">${textEsc}</div>
+    <div class="msg-ts">${msg.ts}</div>
+  </div>`;
+}
+
+function scrollBottom() {
+  const el = document.getElementById('messages');
+  requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+}
+
+// ══════════════════════════════════════════════════════════
+// SEND MESSAGE
+// ══════════════════════════════════════════════════════════
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text || !ws || ws.readyState !== WebSocket.OPEN || !currentKey) return;
+
+  const conv = convs[currentKey];
+  const to = currentKey === 'public' ? [] : conv.participants.filter(c => c !== myCountry);
+
+  ws.send(JSON.stringify({ type: 'message', to, text }));
+  input.value = '';
+  input.style.height = 'auto';
+}
+
+// ══════════════════════════════════════════════════════════
+// JOIN SCREEN
+// ══════════════════════════════════════════════════════════
+function renderJoin(active, all) {
+  const grid = document.getElementById('country-grid');
+  grid.innerHTML = all.map(c => `
+    <button class="cbtn ${active.includes(c) ? 'taken' : ''}" onclick="joinAs('${c}')">
+      <span class="flag">${FLAGS[c] || '🌍'}</span>
+      <div class="cinfo">
+        <div class="cname">${c}</div>
+        ${active.includes(c) ? '<div class="ctaken">En juego</div>' : ''}
+      </div>
+    </button>`).join('');
+
+  const count = active.length;
+  document.getElementById('join-status').textContent =
+    count === 0
+      ? 'Ninguna potencia conectada aún'
+      : `${count} de ${all.length} potencias en juego`;
+  document.getElementById('join-status').className = 'join-status';
+}
+
+let joinPollTimer = null;
+async function pollJoinStatus() {
+  try {
+    const res = await fetch('/status');
+    if (!res.ok) throw new Error();
+    const { active, all } = await res.json();
+    renderJoin(active, all);
+  } catch {
+    document.getElementById('join-status').textContent =
+      'No se puede conectar con el servidor. ¿Estás en el hotspot correcto?';
+    document.getElementById('join-status').className = 'join-status error';
+    document.getElementById('country-grid').innerHTML =
+      '<div style="grid-column:span 2;text-align:center;color:var(--text-dim);font-size:0.82rem;padding:20px 0;line-height:1.8">' +
+      'Verifica que estás conectado al hotspot del servidor e inténtalo de nuevo.</div>';
+  }
+  if (document.getElementById('join').classList.contains('active')) {
+    joinPollTimer = setTimeout(pollJoinStatus, 3000);
+  }
+}
+
+function joinAs(country) {
+  clearTimeout(joinPollTimer);
+  document.querySelectorAll('.cbtn').forEach(b => b.disabled = true);
+  connect(country);
+}
+
+// ══════════════════════════════════════════════════════════
+// NEW CHAT MODAL
+// ══════════════════════════════════════════════════════════
+function openModal() {
+  newChatSel = new Set();
+  renderModal();
+  document.getElementById('modal').classList.add('open');
+}
+
+function handleModalClick(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function renderModal() {
+  const others = allCountries.filter(c => c !== myCountry);
+  document.getElementById('modal-list').innerHTML = others.map(c => {
+    const online = activeCountries.includes(c);
+    const sel = newChatSel.has(c);
+    return `<div class="modal-item ${sel ? 'selected' : ''} ${!online ? 'offline' : ''}"
+      onclick="toggleNewChatSel('${c}')">
+      <span class="flag">${FLAGS[c] || '🌍'}</span>
+      <div class="mi-info">
+        <div class="mi-name">${c}</div>
+        <div class="mi-status">${online ? '● Conectado' : '○ Desconectado'}</div>
+      </div>
+      ${sel ? '<span class="mi-check">✓</span>' : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('modal-confirm').disabled = newChatSel.size === 0;
+}
+
+function toggleNewChatSel(country) {
+  if (newChatSel.has(country)) newChatSel.delete(country);
+  else newChatSel.add(country);
+  renderModal();
+}
+
+function createConv() {
+  if (newChatSel.size === 0) return;
+  const participants = [...newChatSel, myCountry];
+  const key = convKey(participants);
+  ensureConv(key);
+  closeModal();
+  renderConvList();
+  showChat(key);
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br>');
+}
+
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 3200);
+}
+
+// ══════════════════════════════════════════════════════════
+// INPUT: auto-resize + Enter to send
+// ══════════════════════════════════════════════════════════
+const inputEl = document.getElementById('msg-input');
+inputEl.addEventListener('input', function () {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+inputEl.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Scroll to bottom when keyboard opens on iOS
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    if (currentKey) scrollBottom();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+pollJoinStatus();
+</script>
+</body>
+</html>
