@@ -5,6 +5,7 @@ Ejecutar con: python server.py
 """
 
 import json
+import os
 from datetime import datetime
 from typing import Dict, List, Optional
 
@@ -169,17 +170,24 @@ async def ws_handler(websocket: WebSocket):
 # ── Arranque ──────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
+    import socket
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        local_ip = s.getsockname()[0]
+        s.close()
+    except Exception:
+        local_ip = "IP no detectada"
+
+    port = int(os.environ.get("PORT", 8000))
+
     print("\n" + "═" * 52)
     print("   🗺  DIPLOMACY CHAT — Servidor local")
     print("═" * 52)
-    print("\n  Servidor iniciado en el puerto 8000.")
-    print("  Comparte la IP de este hotspot con los jugadores.")
-    print("  Deben abrir en el navegador:")
-    print("\n       http://<IP-del-hotspot>:8000\n")
-    print("  Para encontrar tu IP en Termux ejecuta:")
-    print("       ip addr show wlan0\n")
-    print("  Ctrl+C para detener.\n")
+    print(f"\n  Local:       http://localhost:{port}")
+    print(f"  Red local:   http://{local_ip}:{port}")
+    print("\n  Comparte la dirección 'Red local' con")
+    print("  los demás jugadores (mismo WiFi).")
+    print("\n  Ctrl+C para detener.\n")
     print("═" * 52 + "\n")
-    import os
-    port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")
