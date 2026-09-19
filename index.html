@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -39,6 +39,41 @@ body {
   overflow: hidden;
 }
 .screen.active { display: flex; }
+
+/* ════════════════════════════════════════════════════════════
+   LANGUAGE SCREEN
+   ════════════════════════════════════════════════════════════ */
+#lang {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 20%, #1a1a40 0%, var(--bg) 65%);
+}
+.lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 8px;
+}
+.lang-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.lang-btn:active { background: var(--surface2); border-color: var(--gold); transform: scale(0.97); }
+.lang-btn .lflag { font-size: 1.8rem; }
+.lang-btn .lname { font-size: 0.85rem; font-weight: 700; }
 
 /* ════════════════════════════════════════════════════════════
    JOIN SCREEN
@@ -121,6 +156,17 @@ body {
 }
 .join-status.error { color: var(--red); }
 
+.lang-switch-link {
+  margin-top: 18px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ════════════════════════════════════════════════════════════
    SHARED TOPBAR
    ════════════════════════════════════════════════════════════ */
@@ -175,6 +221,90 @@ body {
   flex-shrink: 0;
 }
 .topbar-icon-btn:active { background: var(--surface2); }
+.topbar-icon-btn.pending-end,
+.topbar-icon-btn.game-paused {
+  animation: pulse-gold-btn 1.6s ease-in-out infinite;
+}
+@keyframes pulse-gold-btn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(201,168,76,0); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   LOBBY SCREEN
+   ════════════════════════════════════════════════════════════ */
+.lobby-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 16px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.lobby-ready-btn {
+  display: block;
+  width: 100%;
+  padding: 24px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.lobby-ready-btn:active { transform: scale(0.98); }
+.lobby-ready-btn.is-ready {
+  background: var(--gold);
+  color: #000;
+  animation: none;
+}
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.38); }
+  50%      { box-shadow: 0 0 0 12px rgba(201,168,76,0); }
+}
+.lobby-ready-btn:not(.is-ready) { animation: pulse-gold 2.2s ease-in-out infinite; }
+
+/* ════════════════════════════════════════════════════════════
+   GAME OVER SCREEN
+   ════════════════════════════════════════════════════════════ */
+#gameover .gameover-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 20%, #1a1a40 0%, var(--bg) 65%);
+}
+.gameover-emoji { font-size: 3.4rem; margin-bottom: 10px; }
+.gameover-title {
+  font-size: 1.25rem; font-weight: 800; color: var(--gold);
+  line-height: 1.4; margin-bottom: 8px; max-width: 340px;
+}
+.gameover-sub {
+  font-size: 0.88rem; color: var(--text-dim);
+  line-height: 1.6; max-width: 320px;
+}
+.gameover-logs {
+  font-size: 0.78rem; color: var(--text-dim);
+  margin-top: 10px; margin-bottom: 28px; max-width: 300px;
+}
+.gameover-btn {
+  width: 100%; max-width: 320px;
+  padding: 16px; border-radius: 14px; border: none;
+  background: var(--gold); color: #000;
+  font-size: 0.95rem; font-weight: 800;
+  cursor: pointer; margin-bottom: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.gameover-btn:active { opacity: 0.85; }
+#gameover .reset-btn-outline { width: 100%; max-width: 320px; }
 
 /* ════════════════════════════════════════════════════════════
    LIST SCREEN
@@ -319,6 +449,7 @@ body {
   line-height: 1.4;
 }
 .msg-input::placeholder { color: var(--text-dim); }
+.msg-input:disabled { opacity: 0.5; }
 .send-btn {
   width: 40px; height: 40px;
   border-radius: 50%;
@@ -330,6 +461,7 @@ body {
   transition: opacity 0.15s;
 }
 .send-btn:active { opacity: 0.75; }
+.send-btn:disabled { opacity: 0.35; cursor: default; }
 
 /* ════════════════════════════════════════════════════════════
    NEW CHAT MODAL (bottom sheet)
@@ -352,12 +484,15 @@ body {
   max-height: 82dvh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .modal-handle {
   width: 36px; height: 4px;
   background: var(--border);
   border-radius: 2px;
   margin: 0 auto 18px;
+  flex-shrink: 0;
 }
 .modal-title {
   font-size: 1rem; font-weight: 700;
@@ -369,6 +504,7 @@ body {
   font-size: 0.75rem; color: var(--text-dim);
   text-align: center;
   margin-bottom: 16px;
+  line-height: 1.5;
 }
 .modal-list {
   flex: 1; overflow-y: auto;
@@ -409,6 +545,61 @@ body {
 .modal-confirm:not(:disabled):active { opacity: 0.8; }
 
 /* ════════════════════════════════════════════════════════════
+   GAME / VOTE MODAL
+   ════════════════════════════════════════════════════════════ */
+.game-banner {
+  background: linear-gradient(135deg, rgba(201,168,76,0.18), rgba(201,168,76,0.05));
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.game-banner.paused-banner {
+  background: linear-gradient(135deg, rgba(204,68,68,0.18), rgba(204,68,68,0.05));
+  border-color: var(--red);
+}
+.game-banner .gb-title { font-size: 0.95rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+.paused-banner .gb-title { color: var(--red); }
+.game-banner .gb-sub { font-size: 0.78rem; color: var(--text-dim); line-height: 1.5; }
+
+.status-list {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 16px; max-height: 26vh; overflow-y: auto;
+}
+.status-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.status-row.offline { opacity: 0.5; }
+.status-row .sr-flag { font-size: 1.1rem; }
+.status-row .sr-name { flex: 1; font-size: 0.82rem; font-weight: 600; }
+.status-row .sr-vote { font-size: 0.7rem; color: var(--text-dim); text-align: right; }
+
+.reset-btn-outline {
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--red);
+  background: transparent;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.reset-btn-outline:active { opacity: 0.7; }
+
+hr.section-sep {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 18px 0;
+}
+
+/* ════════════════════════════════════════════════════════════
    TOAST
    ════════════════════════════════════════════════════════════ */
 .toast {
@@ -438,15 +629,73 @@ body {
 <body>
 
 <!-- ══════════════════════════════════════════════════════════
-     JOIN SCREEN
+     LANGUAGE SCREEN (primera pantalla de todas)
      ══════════════════════════════════════════════════════════ -->
-<div id="join" class="screen active">
+<div id="lang" class="screen active">
   <div class="join-logo">🗺️</div>
   <div class="join-title">DIPLOMACY</div>
-  <div class="join-sub">CHAT DIPLOMÁTICO</div>
-  <div class="join-label">Elige tu nación</div>
+  <div id="lang-sub" class="join-sub" data-i18n="appSub"></div>
+  <div class="join-label" data-i18n="chooseLanguage"></div>
+  <div class="lang-grid">
+    <button class="lang-btn" onclick="setLang('en')"><span class="lflag">🇬🇧</span><span class="lname">English</span></button>
+    <button class="lang-btn" onclick="setLang('es')"><span class="lflag">🇪🇸</span><span class="lname">Español</span></button>
+    <button class="lang-btn" onclick="setLang('eu')"><span class="lflag">🏳️</span><span class="lname">Euskera</span></button>
+    <button class="lang-btn" onclick="setLang('de')"><span class="lflag">🇩🇪</span><span class="lname">Deutsch</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JOIN SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="join" class="screen">
+  <div class="join-logo">🗺️</div>
+  <div class="join-title">DIPLOMACY</div>
+  <div class="join-sub" data-i18n="appSub"></div>
+  <div class="join-label" data-i18n="joinLabel"></div>
   <div id="country-grid" class="country-grid"></div>
-  <div id="join-status" class="join-status">Contactando con el servidor…</div>
+  <div id="join-status" class="join-status"></div>
+  <button class="lang-switch-link" onclick="showScreen('lang')" data-i18n="changeLanguage"></button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOBBY SCREEN (bloquea el chat hasta que todos estén listos)
+     ══════════════════════════════════════════════════════════ -->
+<div id="lobby" class="screen">
+  <div class="topbar">
+    <div id="lobby-dot" class="topbar-dot"></div>
+    <div id="lobby-title" class="topbar-title"></div>
+  </div>
+  <div class="lobby-body">
+    <button id="lobby-ready-btn" class="lobby-ready-btn" onclick="setReady(!ready[myCountry])"></button>
+    <div id="ready-tally" class="modal-hint" style="text-align:center;margin:12px 0 24px"></div>
+
+    <div class="modal-hint" data-i18n="statusHeader"></div>
+    <div id="lobby-status-list" class="status-list" style="max-height:none"></div>
+
+    <hr class="section-sep">
+    <div class="modal-hint" data-i18n="revealHint"></div>
+    <div id="reveal-vote-options" class="modal-list" style="margin-bottom:4px"></div>
+    <div id="reveal-vote-tally" class="modal-hint" style="margin-top:0"></div>
+
+    <hr class="section-sep">
+    <div class="modal-hint" data-i18n="granularHint"></div>
+    <div id="granular-vote-options" class="modal-list" style="margin-bottom:4px"></div>
+    <div id="granular-vote-tally" class="modal-hint" style="margin-top:0"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     GAME OVER SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="gameover" class="screen">
+  <div class="gameover-body">
+    <div id="gameover-emoji" class="gameover-emoji">🏆</div>
+    <div id="gameover-title" class="gameover-title"></div>
+    <div id="gameover-sub" class="gameover-sub"></div>
+    <div id="gameover-logs" class="gameover-logs"></div>
+    <button class="gameover-btn" onclick="showList()" data-i18n="viewConvsBtn"></button>
+    <button class="reset-btn-outline" onclick="confirmNewGame()" data-i18n="newGameBtn"></button>
+  </div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
@@ -455,11 +704,12 @@ body {
 <div id="list" class="screen">
   <div class="topbar">
     <div id="list-dot" class="topbar-dot"></div>
-    <div id="list-title" class="topbar-title">Conversaciones</div>
-    <button class="topbar-icon-btn" onclick="openModal()" title="Nueva conversación">＋</button>
+    <div id="list-title" class="topbar-title"></div>
+    <button id="game-btn" class="topbar-icon-btn" onclick="openGameModal()">⚖️</button>
+    <button class="topbar-icon-btn" onclick="openModal()">＋</button>
   </div>
   <div id="conv-list" class="conv-list">
-    <div class="empty-state">Cargando conversaciones…</div>
+    <div class="empty-state" data-i18n="loadingConvs"></div>
   </div>
 </div>
 
@@ -476,8 +726,7 @@ body {
   </div>
   <div id="messages" class="messages"></div>
   <div class="input-bar">
-    <textarea id="msg-input" class="msg-input" rows="1"
-      placeholder="Escribe un mensaje…" maxlength="1000"></textarea>
+    <textarea id="msg-input" class="msg-input" rows="1" maxlength="1000"></textarea>
     <button class="send-btn" onclick="sendMessage()">▶</button>
   </div>
 </div>
@@ -488,12 +737,46 @@ body {
 <div id="modal" class="modal-overlay" onclick="handleModalClick(event)">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
-    <div class="modal-title">Nueva conversación</div>
-    <div class="modal-hint">Selecciona uno o varios países</div>
+    <div class="modal-title" data-i18n="newConvTitle"></div>
+    <div class="modal-hint" data-i18n="newConvHint"></div>
     <div id="modal-list" class="modal-list"></div>
-    <button id="modal-confirm" class="modal-confirm" onclick="createConv()" disabled>
-      Iniciar conversación
-    </button>
+    <button id="modal-confirm" class="modal-confirm" onclick="createConv()" disabled data-i18n="startConvBtn"></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     GAME / VOTE MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div id="game-modal" class="modal-overlay" onclick="handleGameModalClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" data-i18n="gameModalTitle"></div>
+    <div id="game-banner-slot"></div>
+
+    <div id="pause-section"></div>
+
+    <div id="end-vote-section">
+      <div class="modal-hint" data-i18n="endVoteHint"></div>
+      <div id="game-vote-options" class="modal-list" style="margin-bottom:16px"></div>
+    </div>
+
+    <div class="modal-hint" style="margin-top:4px" data-i18n="statusHeader"></div>
+    <div id="game-status-list" class="status-list"></div>
+
+    <button class="reset-btn-outline" onclick="confirmNewGame()" data-i18n="newGameBtn"></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     END-OF-GAME CONFIRMATION MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div id="end-confirm-modal" class="modal-overlay" onclick="handleEndConfirmModalClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" data-i18n="endConfirmTitle"></div>
+    <div id="end-confirm-desc" class="modal-hint" style="margin-bottom:16px"></div>
+    <div id="end-confirm-status" class="status-list" style="margin-bottom:18px"></div>
+    <div id="end-confirm-actions"></div>
   </div>
 </div>
 
@@ -513,6 +796,488 @@ const COLORS = {
   Austria: '#cc3300', Italy: '#009246', Russia: '#aaaacc', Turkey: '#e30a17'
 };
 
+// Nombre de cada país en cada idioma disponible.
+const COUNTRY_NAMES = {
+  en: { England: 'England', France: 'France', Germany: 'Germany', Austria: 'Austria', Italy: 'Italy', Russia: 'Russia', Turkey: 'Turkey' },
+  es: { England: 'Inglaterra', France: 'Francia', Germany: 'Alemania', Austria: 'Austria', Italy: 'Italia', Russia: 'Rusia', Turkey: 'Turquía' },
+  eu: { England: 'Ingalaterra', France: 'Frantzia', Germany: 'Alemania', Austria: 'Austria', Italy: 'Italia', Russia: 'Errusia', Turkey: 'Turkia' },
+  de: { England: 'England', France: 'Frankreich', Germany: 'Deutschland', Austria: 'Österreich', Italy: 'Italien', Russia: 'Russland', Turkey: 'Türkei' },
+};
+
+// ══════════════════════════════════════════════════════════
+// I18N — inglés, español, euskera y alemán
+// ══════════════════════════════════════════════════════════
+const I18N = {
+  en: {
+    appSub: 'DIPLOMATIC CHAT',
+    chooseLanguage: 'Choose your language',
+    changeLanguage: 'Change language',
+    joinLabel: 'Choose your nation',
+    joinContacting: 'Contacting the server…',
+    joinNoneConnected: 'No powers connected yet',
+    joinCountOf: (a, t) => `${a} of ${t} powers in the game`,
+    joinErrorConnect: 'Can’t reach the server. Are you on the right hotspot?',
+    joinErrorHint: 'Check you’re connected to the host’s hotspot and try again.',
+    joinTaken: 'In the game',
+    joinResetStatus: 'Choose your nation again…',
+    lobbyTitle: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} — Waiting room`,
+    lobbyReadyBtnNotReady: '👉 Tap when you’re ready',
+    lobbyReadyBtnReady: '✅ Ready! (tap to undo)',
+    lobbyTallyWaiting: 'Waiting for someone to connect…',
+    lobbyTally: (r, t) => `${r}/${t} connected players ready — everyone is needed`,
+    statusHeader: 'Status of the powers',
+    revealHint: 'Reveal every private message to everyone once the game ends? Unanimous vote required; otherwise everything is deleted. Locked once the game starts.',
+    revealFalseLabel: '🔒 Delete the history when it ends',
+    revealTrueLabel: '🔓 Reveal everything when it ends',
+    revealTallyOpen: (y, t) => `${y}/${t} in favor of revealing · unanimity required`,
+    revealTallyLocked: (y, t) => `Result: ${y}/${t} in favor of revealing.`,
+    granularHint: 'Single draw button, or pick a draw at an exact number of powers (from 2 up to one less than the total number of players)? Unanimous vote required to enable the by-number mode.',
+    granularFalseLabel: '🤝 A single draw button',
+    granularTrueLabel: '🔢 Choose a draw by exact number',
+    granularTallyOpen: (y, t) => `${y}/${t} in favor of the by-number mode · unanimity required`,
+    granularTallyLocked: (mode) => `Mode chosen: ${mode}.`,
+    granularModeBands: (n) => `draw by number (2 to ${n})`,
+    granularModeSingle: 'a single draw button',
+    gameoverSoloWinner: (c) => `Solo victory for ${FLAGS[c] || ''} ${countryLabel(c)}`,
+    gameoverAllSurrendered: 'All powers have surrendered',
+    gameoverEndedSub: 'The game has ended.',
+    gameoverDrawTitle: (n) => `Draw among ${n} powers`,
+    gameoverLogsRevealed: '🔓 All private messages from the game have been revealed.',
+    gameoverLogsDeleted: '🔒 The history was deleted when the game ended (no unanimity to reveal it).',
+    viewConvsBtn: '💬 View conversations',
+    newGameBtn: '🔄 Start a new game',
+    convsTitle: 'Conversations',
+    loadingConvs: 'Loading conversations…',
+    noConvsYet: 'No conversations yet.<br>Tap <b>＋</b> to start a private channel.',
+    youPrefix: 'You',
+    noMessagesShort: '<i>No messages</i>',
+    publicChannelName: '📢 Public Press',
+    publicChannelLabel: 'Public channel',
+    msgPlaceholder: 'Write a message…',
+    composerWaiting: 'Waiting for everyone to be ready…',
+    composerPaused: '⏸️ Game paused…',
+    convStarted: 'Conversation started. Say something.',
+    newConvTitle: 'New conversation',
+    newConvHint: 'Select one or more countries',
+    startConvBtn: 'Start conversation',
+    onlineStatus: '● Online',
+    offlineStatus: '○ Offline',
+    gameModalTitle: 'Game',
+    endVoteHint: 'Your vote on how the game ends — solo victory by default',
+    readyStatus: '✅ Ready',
+    waitingStatus: '⌛ Waiting',
+    disconnectedStatus: '— disconnected',
+    voteLabelSolo: '👑 Solo victory',
+    voteLabelDraw: '🤝 Draw',
+    voteLabelSurrender: '🏳️ Surrendered',
+    voteLabelDrawN: (n) => `🤝 Draw among ${n}`,
+    confirmNewGame: 'Start a new game? The history will be deleted and everyone will choose a country again.',
+    toastConnLost: '⚠ Connection lost. Reconnecting…',
+    toastCountryJoined: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} has connected`,
+    toastCountryLeft: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} has disconnected`,
+    toastGameReset: '🔄 Game restarted — choose your country again.',
+    toastGameStarted: '🚀 Everyone’s ready! The game has begun.',
+    toastVoteChanged: (c, l) => `${FLAGS[c] || ''} ${countryLabel(c)}: ${l}`,
+    toastNotStarted: '⏳ The game hasn’t started yet.',
+    toastResetFail: '⚠ Could not restart the game.',
+    errorInvalidCountry: 'Invalid country.',
+    errorCountryTaken: (c) => `${countryLabel(c)} is already taken by another player.`,
+    errorNotStarted: 'The game hasn’t started yet: waiting for everyone to be ready.',
+    errorPaused: 'The game is paused: no messages can be sent until it resumes.',
+    endDeclinedSwitchPrompt: 'Do you want to change your end-of-game vote to really keep playing?',
+    endConditionsNotePlayerPrefersContinue: (c) => `${countryLabel(c)} would rather keep playing`,
+    endCancelledDisconnectSurrender: 'a power has surrendered by disconnecting',
+    endCancelledVoteChanged: 'a vote has changed',
+    endConfirmTitle: '🏁 The conditions to end the game have been met',
+    endConfirmDescSolo: (c) => `Solo victory for ${FLAGS[c] || ''} ${countryLabel(c)}.`,
+    endConfirmDescSoloNoWinner: 'All powers have surrendered.',
+    endConfirmDescDraw: (n, names) => `Draw among ${n} powers: ${names}.`,
+    endConfirmQuestion: 'Do you want to end the game here?',
+    endConfirmYes: '✅ Yes, end the game',
+    endConfirmNo: '↩️ No, keep playing',
+    endConfirmAlreadyConfirmed: 'You’ve already confirmed. Waiting for the rest…',
+    endConfirmWaitingOthers: 'Waiting for confirmation from the powers involved…',
+    pauseHint: 'Pause the game (something came up)? All surviving powers must agree.',
+    pauseVoteBtn: '⏸️ Vote to pause',
+    pauseCancelVote: '↩️ Cancel my pause vote',
+    pauseTally: (y, t) => `${y}/${t} surviving powers in favor of pausing · unanimity required`,
+    pausedTitle: 'Game paused',
+    pausedDesc: 'To resume, everyone who agreed to pause must reconnect and confirm they want to resume.',
+    pauseResumeBtn: '▶️ I’m back — resume',
+    pauseWaitingOthers: 'Confirmed. Waiting for the rest to reconnect and confirm…',
+    pauseNotInvolved: 'Waiting for the powers who paused the game to reconnect and agree to resume…',
+    pauseConfirmed: '✅ Confirmed',
+    pauseWaiting: '⌛ Waiting',
+    pauseNeedsReconnect: '🔌 Needs to reconnect',
+    toastGamePaused: '⏸️ The game has been paused by mutual agreement.',
+    toastGameResumed: '▶️ The game has resumed.',
+  },
+  es: {
+    appSub: 'CHAT DIPLOMÁTICO',
+    chooseLanguage: 'Elige tu idioma',
+    changeLanguage: 'Cambiar idioma',
+    joinLabel: 'Elige tu nación',
+    joinContacting: 'Contactando con el servidor…',
+    joinNoneConnected: 'Ninguna potencia conectada aún',
+    joinCountOf: (a, t) => `${a} de ${t} potencias en juego`,
+    joinErrorConnect: 'No se puede conectar con el servidor. ¿Estás en el hotspot correcto?',
+    joinErrorHint: 'Verifica que estás conectado al hotspot del servidor e inténtalo de nuevo.',
+    joinTaken: 'En juego',
+    joinResetStatus: 'Elige tu nación de nuevo…',
+    lobbyTitle: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} — Sala de espera`,
+    lobbyReadyBtnNotReady: '👉 Pulsa cuando estés listo',
+    lobbyReadyBtnReady: '✅ ¡Listo! (toca para deshacer)',
+    lobbyTallyWaiting: 'Esperando a que se conecte alguien…',
+    lobbyTally: (r, t) => `${r}/${t} jugadores conectados listos — hacen falta todos`,
+    statusHeader: 'Estado de las potencias',
+    revealHint: '¿Revelar los mensajes privados de todos al terminar la partida? Hace falta unanimidad; si no, se borra todo. Se bloquea en cuanto empieza la partida.',
+    revealFalseLabel: '🔒 Borrar el historial al terminar',
+    revealTrueLabel: '🔓 Revelar todo al terminar',
+    revealTallyOpen: (y, t) => `${y}/${t} a favor de revelar · hace falta unanimidad`,
+    revealTallyLocked: (y, t) => `Resultado: ${y}/${t} a favor de revelar.`,
+    granularHint: '¿Tablas con botón único, o poder elegir tablas a un número concreto de bandas (de 2 hasta uno menos que el total de jugadores)? Hace falta unanimidad para activar el modo por bandas.',
+    granularFalseLabel: '🤝 Un solo botón de tablas',
+    granularTrueLabel: '🔢 Elegir tablas por bandas concretas',
+    granularTallyOpen: (y, t) => `${y}/${t} a favor de tablas por bandas · hace falta unanimidad`,
+    granularTallyLocked: (mode) => `Modo elegido: ${mode}.`,
+    granularModeBands: (n) => `tablas por bandas (2 a ${n})`,
+    granularModeSingle: 'un solo botón de tablas',
+    gameoverSoloWinner: (c) => `Victoria en solitario de ${FLAGS[c] || ''} ${countryLabel(c)}`,
+    gameoverAllSurrendered: 'Todas las potencias se han rendido',
+    gameoverEndedSub: 'La partida ha terminado.',
+    gameoverDrawTitle: (n) => `Tablas a ${n} bandas`,
+    gameoverLogsRevealed: '🔓 Se han revelado todos los mensajes privados de la partida.',
+    gameoverLogsDeleted: '🔒 El historial se ha borrado al terminar (no hubo unanimidad para revelarlo).',
+    viewConvsBtn: '💬 Ver conversaciones',
+    newGameBtn: '🔄 Empezar partida nueva',
+    convsTitle: 'Conversaciones',
+    loadingConvs: 'Cargando conversaciones…',
+    noConvsYet: 'Aún no hay conversaciones.<br>Pulsa <b>＋</b> para empezar un canal privado.',
+    youPrefix: 'Tú',
+    noMessagesShort: '<i>Sin mensajes</i>',
+    publicChannelName: '📢 Prensa Pública',
+    publicChannelLabel: 'Canal público',
+    msgPlaceholder: 'Escribe un mensaje…',
+    composerWaiting: 'Esperando a que todos estén listos…',
+    composerPaused: '⏸️ Partida en pausa…',
+    convStarted: 'Conversación iniciada. Di algo.',
+    newConvTitle: 'Nueva conversación',
+    newConvHint: 'Selecciona uno o varios países',
+    startConvBtn: 'Iniciar conversación',
+    onlineStatus: '● Conectado',
+    offlineStatus: '○ Desconectado',
+    gameModalTitle: 'Partida',
+    endVoteHint: 'Tu voto sobre cómo termina la partida — por defecto, victoria en solitario',
+    readyStatus: '✅ Listo',
+    waitingStatus: '⌛ Esperando',
+    disconnectedStatus: '— desconectado',
+    voteLabelSolo: '👑 Victoria en solitario',
+    voteLabelDraw: '🤝 Tablas',
+    voteLabelSurrender: '🏳️ Rendido',
+    voteLabelDrawN: (n) => `🤝 Tablas a ${n} bandas`,
+    confirmNewGame: '¿Empezar una partida nueva? Se borrará el historial y todos volveréis a elegir país.',
+    toastConnLost: '⚠ Conexión perdida. Reconectando…',
+    toastCountryJoined: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} se ha conectado`,
+    toastCountryLeft: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} se ha desconectado`,
+    toastGameReset: '🔄 Partida reiniciada — elige tu país de nuevo.',
+    toastGameStarted: '🚀 ¡Todos listos! La partida ha comenzado.',
+    toastVoteChanged: (c, l) => `${FLAGS[c] || ''} ${countryLabel(c)}: ${l}`,
+    toastNotStarted: '⏳ La partida aún no ha empezado.',
+    toastResetFail: '⚠ No se pudo reiniciar la partida.',
+    errorInvalidCountry: 'País no válido.',
+    errorCountryTaken: (c) => `${countryLabel(c)} ya está ocupado por otro jugador.`,
+    errorNotStarted: 'La partida aún no ha empezado: esperando a que todos estén listos.',
+    errorPaused: 'La partida está en pausa: no se pueden enviar mensajes hasta que se reanude.',
+    endDeclinedSwitchPrompt: '¿Quieres cambiar tu voto de final de partida para seguir jugando de verdad?',
+    endConditionsNotePlayerPrefersContinue: (c) => `${countryLabel(c)} prefiere seguir jugando`,
+    endCancelledDisconnectSurrender: 'un país se ha rendido por desconexión',
+    endCancelledVoteChanged: 'ha cambiado un voto',
+    endConfirmTitle: '🏁 Se han cumplido las condiciones para terminar',
+    endConfirmDescSolo: (c) => `Victoria en solitario para ${FLAGS[c] || ''} ${countryLabel(c)}.`,
+    endConfirmDescSoloNoWinner: 'Todas las potencias se han rendido.',
+    endConfirmDescDraw: (n, names) => `Tablas a ${n} bandas: ${names}.`,
+    endConfirmQuestion: '¿Dais por terminada la partida aquí?',
+    endConfirmYes: '✅ Sí, terminar la partida',
+    endConfirmNo: '↩️ No, seguir jugando',
+    endConfirmAlreadyConfirmed: 'Ya has confirmado. Esperando al resto…',
+    endConfirmWaitingOthers: 'Esperando confirmación de los países implicados…',
+    pauseHint: '¿Pausar la partida porque ha pasado algo? Hace falta que todas las potencias supervivientes estén de acuerdo.',
+    pauseVoteBtn: '⏸️ Votar pausar',
+    pauseCancelVote: '↩️ Cancelar mi voto de pausa',
+    pauseTally: (y, t) => `${y}/${t} potencias supervivientes a favor de pausar · hace falta unanimidad`,
+    pausedTitle: 'Partida en pausa',
+    pausedDesc: 'Para reanudar, todos los que acordaron pausar deben volver a conectarse y confirmar que quieren reanudar.',
+    pauseResumeBtn: '▶️ He vuelto — reanudar',
+    pauseWaitingOthers: 'Confirmado. Esperando a que el resto reconecte y confirme…',
+    pauseNotInvolved: 'Esperando a que las potencias que pausaron la partida reconecten y acuerden reanudar…',
+    pauseConfirmed: '✅ Confirmado',
+    pauseWaiting: '⌛ Esperando',
+    pauseNeedsReconnect: '🔌 Debe reconectar',
+    toastGamePaused: '⏸️ La partida se ha pausado de mutuo acuerdo.',
+    toastGameResumed: '▶️ La partida se ha reanudado.',
+  },
+  eu: {
+    appSub: 'TXAT DIPLOMATIKOA',
+    chooseLanguage: 'Aukeratu zeure hizkuntza',
+    changeLanguage: 'Aldatu hizkuntza',
+    joinLabel: 'Aukeratu zeure nazioa',
+    joinContacting: 'Zerbitzariarekin harremanetan…',
+    joinNoneConnected: 'Oraindik ez dago potentziarik konektatuta',
+    joinCountOf: (a, t) => `${a}/${t} potentzia jokoan`,
+    joinErrorConnect: 'Ezin da zerbitzariarekin konektatu. Hotspot egokian zaude?',
+    joinErrorHint: 'Egiaztatu zerbitzariaren hotspotera konektatuta zaudela eta saiatu berriro.',
+    joinTaken: 'Jokoan',
+    joinResetStatus: 'Aukeratu zeure nazioa berriro…',
+    lobbyTitle: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} — Itxaron gela`,
+    lobbyReadyBtnNotReady: '👉 Sakatu prest zaudenean',
+    lobbyReadyBtnReady: '✅ Prest! (sakatu desegiteko)',
+    lobbyTallyWaiting: 'Norbait konektatzeko zain…',
+    lobbyTally: (r, t) => `Konektatutako ${r}/${t} jokalari prest — denak behar dira`,
+    statusHeader: 'Potentzien egoera',
+    revealHint: 'Partida bukatzean guztion mezu pribatuak agerian jarri? Aho batez erabaki behar da; bestela, dena ezabatuko da. Partida hasi bezain laster blokeatzen da.',
+    revealFalseLabel: '🔒 Historia ezabatu bukatzean',
+    revealTrueLabel: '🔓 Dena agerian jarri bukatzean',
+    revealTallyOpen: (y, t) => `${y}/${t} agerian jartzearen alde · aho batez erabaki behar da`,
+    revealTallyLocked: (y, t) => `Emaitza: ${y}/${t} agerian jartzearen alde.`,
+    granularHint: 'Berdinketa botoi bakarrarekin, ala jokalari kopuru zehatz batekin berdinketa aukeratu ahal izan (2tik jokalari kopurua ken 1era)? Aho batez erabaki behar da bandaka modua aktibatzeko.',
+    granularFalseLabel: '🤝 Berdinketa botoi bakarra',
+    granularTrueLabel: '🔢 Berdinketa banda zehatzetan aukeratu',
+    granularTallyOpen: (y, t) => `${y}/${t} bandaka moduaren alde · aho batez erabaki behar da`,
+    granularTallyLocked: (mode) => `Aukeratutako modua: ${mode}.`,
+    granularModeBands: (n) => `bandaka berdinketa (2tik ${n}ra)`,
+    granularModeSingle: 'berdinketa botoi bakarra',
+    gameoverSoloWinner: (c) => `Bakarkako garaipena: ${FLAGS[c] || ''} ${countryLabel(c)}`,
+    gameoverAllSurrendered: 'Potentzia guztiak errenditu dira',
+    gameoverEndedSub: 'Partida bukatu da.',
+    gameoverDrawTitle: (n) => `Berdinketa ${n} banda artean`,
+    gameoverLogsRevealed: '🔓 Partidako mezu pribatu guztiak agerian jarri dira.',
+    gameoverLogsDeleted: '🔒 Historia ezabatu da bukatzean (ez zegoen aho batasunik agerian jartzeko).',
+    viewConvsBtn: '💬 Ikusi elkarrizketak',
+    newGameBtn: '🔄 Hasi partida berri bat',
+    convsTitle: 'Elkarrizketak',
+    loadingConvs: 'Elkarrizketak kargatzen…',
+    noConvsYet: 'Oraindik ez dago elkarrizketarik.<br>Sakatu <b>＋</b> kanal pribatu bat hasteko.',
+    youPrefix: 'Zu',
+    noMessagesShort: '<i>Mezurik ez</i>',
+    publicChannelName: '📢 Prentsa Publikoa',
+    publicChannelLabel: 'Kanal publikoa',
+    msgPlaceholder: 'Idatzi mezu bat…',
+    composerWaiting: 'Denak prest egoteko zain…',
+    composerPaused: '⏸️ Partida pausatuta…',
+    convStarted: 'Elkarrizketa hasi da. Esan zerbait.',
+    newConvTitle: 'Elkarrizketa berria',
+    newConvHint: 'Aukeratu herrialde bat edo gehiago',
+    startConvBtn: 'Hasi elkarrizketa',
+    onlineStatus: '● Konektatuta',
+    offlineStatus: '○ Deskonektatuta',
+    gameModalTitle: 'Partida',
+    endVoteHint: 'Zure botoa partida nola bukatuko den erabakitzeko — lehenetsia, bakarkako garaipena',
+    readyStatus: '✅ Prest',
+    waitingStatus: '⌛ Zain',
+    disconnectedStatus: '— deskonektatuta',
+    voteLabelSolo: '👑 Bakarkako garaipena',
+    voteLabelDraw: '🤝 Berdinketa',
+    voteLabelSurrender: '🏳️ Errenditua',
+    voteLabelDrawN: (n) => `🤝 Berdinketa ${n} bandatan`,
+    confirmNewGame: 'Partida berri bat hasi nahi duzu? Historia ezabatu egingo da eta guztiek herrialdea berriro aukeratu beharko dute.',
+    toastConnLost: '⚠ Konexioa galdu da. Berriro konektatzen…',
+    toastCountryJoined: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} konektatu da`,
+    toastCountryLeft: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} deskonektatu da`,
+    toastGameReset: '🔄 Partida berrabiarazi da — aukeratu zeure herrialdea berriro.',
+    toastGameStarted: '🚀 Denak prest! Partida hasi da.',
+    toastVoteChanged: (c, l) => `${FLAGS[c] || ''} ${countryLabel(c)}: ${l}`,
+    toastNotStarted: '⏳ Partida oraindik ez da hasi.',
+    toastResetFail: '⚠ Ezin izan da partida berrabiarazi.',
+    errorInvalidCountry: 'Herrialde baliogabea.',
+    errorCountryTaken: (c) => `${countryLabel(c)} beste jokalari batek hartuta dago jada.`,
+    errorNotStarted: 'Partida oraindik ez da hasi: denak prest egoteko zain.',
+    errorPaused: 'Partida pausatuta dago: ezin da mezurik bidali berrabiarazi arte.',
+    endDeclinedSwitchPrompt: 'Zure partida-bukaerako botoa aldatu nahi duzu benetan jolasten jarraitzeko?',
+    endConditionsNotePlayerPrefersContinue: (c) => `${countryLabel(c)} jolasten jarraitu nahiago du`,
+    endCancelledDisconnectSurrender: 'potentzia bat errenditu da deskonexioagatik',
+    endCancelledVoteChanged: 'boto bat aldatu da',
+    endConfirmTitle: '🏁 Partida bukatzeko baldintzak bete dira',
+    endConfirmDescSolo: (c) => `Bakarkako garaipena: ${FLAGS[c] || ''} ${countryLabel(c)}.`,
+    endConfirmDescSoloNoWinner: 'Potentzia guztiak errenditu dira.',
+    endConfirmDescDraw: (n, names) => `Berdinketa ${n} bandatan: ${names}.`,
+    endConfirmQuestion: 'Partida hemen bukatutzat eman nahi duzue?',
+    endConfirmYes: '✅ Bai, bukatu partida',
+    endConfirmNo: '↩️ Ez, jarraitu jolasten',
+    endConfirmAlreadyConfirmed: 'Jada berretsi duzu. Gainerakoen zain…',
+    endConfirmWaitingOthers: 'Inplikatutako herrialdeen berrespenaren zain…',
+    pauseHint: 'Partida pausatu zerbait gertatu delako? Bizirik dauden potentzia guztiak ados egon behar dira.',
+    pauseVoteBtn: '⏸️ Bozkatu pausatzea',
+    pauseCancelVote: '↩️ Ezeztatu nire pausa-botoa',
+    pauseTally: (y, t) => `Bizirik dauden ${y}/${t} potentzia pausatzearen alde · aho batez erabaki behar da`,
+    pausedTitle: 'Partida pausatuta',
+    pausedDesc: 'Berrabiarazteko, pausatzea onartu zuten guztiek berriro konektatu eta berrabiarazi nahi dutela berretsi behar dute.',
+    pauseResumeBtn: '▶️ Itzuli naiz — berrabiarazi',
+    pauseWaitingOthers: 'Berretsita. Gainerakoak berriro konektatu eta berresteko zain…',
+    pauseNotInvolved: 'Partida pausatu zuten potentziak berriro konektatu eta berrabiarazteko ados jartzeko zain…',
+    pauseConfirmed: '✅ Berretsita',
+    pauseWaiting: '⌛ Zain',
+    pauseNeedsReconnect: '🔌 Berriro konektatu behar da',
+    toastGamePaused: '⏸️ Partida elkarren adostasunez pausatu da.',
+    toastGameResumed: '▶️ Partida berrabiarazi da.',
+  },
+  de: {
+    appSub: 'DIPLOMATISCHER CHAT',
+    chooseLanguage: 'Wähle deine Sprache',
+    changeLanguage: 'Sprache ändern',
+    joinLabel: 'Wähle deine Nation',
+    joinContacting: 'Verbindung zum Server wird hergestellt…',
+    joinNoneConnected: 'Noch keine Macht verbunden',
+    joinCountOf: (a, t) => `${a} von ${t} Mächten im Spiel`,
+    joinErrorConnect: 'Server nicht erreichbar. Bist du im richtigen Hotspot?',
+    joinErrorHint: 'Prüfe, ob du mit dem Hotspot des Servers verbunden bist, und versuche es erneut.',
+    joinTaken: 'Im Spiel',
+    joinResetStatus: 'Wähle deine Nation erneut…',
+    lobbyTitle: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} — Warteraum`,
+    lobbyReadyBtnNotReady: '👉 Tippen, wenn du bereit bist',
+    lobbyReadyBtnReady: '✅ Bereit! (zum Rückgängigmachen tippen)',
+    lobbyTallyWaiting: 'Warte darauf, dass sich jemand verbindet…',
+    lobbyTally: (r, t) => `${r}/${t} verbundene Spieler bereit — alle werden gebraucht`,
+    statusHeader: 'Status der Mächte',
+    revealHint: 'Alle privaten Nachrichten am Ende für alle sichtbar machen? Einstimmigkeit erforderlich; sonst wird alles gelöscht. Wird gesperrt, sobald das Spiel beginnt.',
+    revealFalseLabel: '🔒 Verlauf am Ende löschen',
+    revealTrueLabel: '🔓 Am Ende alles offenlegen',
+    revealTallyOpen: (y, t) => `${y}/${t} dafür, alles offenzulegen · Einstimmigkeit erforderlich`,
+    revealTallyLocked: (y, t) => `Ergebnis: ${y}/${t} dafür, alles offenzulegen.`,
+    granularHint: 'Ein einziger Unentschieden-Button, oder ein Unentschieden mit genauer Spielerzahl wählen (von 2 bis eins weniger als die Gesamtzahl der Spieler)? Einstimmigkeit erforderlich, um den Modus mit genauer Zahl zu aktivieren.',
+    granularFalseLabel: '🤝 Ein einziger Unentschieden-Button',
+    granularTrueLabel: '🔢 Unentschieden mit genauer Zahl wählen',
+    granularTallyOpen: (y, t) => `${y}/${t} für den Modus mit genauer Zahl · Einstimmigkeit erforderlich`,
+    granularTallyLocked: (mode) => `Gewählter Modus: ${mode}.`,
+    granularModeBands: (n) => `Unentschieden mit genauer Zahl (2 bis ${n})`,
+    granularModeSingle: 'ein einziger Unentschieden-Button',
+    gameoverSoloWinner: (c) => `Alleinsieg für ${FLAGS[c] || ''} ${countryLabel(c)}`,
+    gameoverAllSurrendered: 'Alle Mächte haben aufgegeben',
+    gameoverEndedSub: 'Das Spiel ist beendet.',
+    gameoverDrawTitle: (n) => `Unentschieden unter ${n} Mächten`,
+    gameoverLogsRevealed: '🔓 Alle privaten Nachrichten des Spiels wurden offengelegt.',
+    gameoverLogsDeleted: '🔒 Der Verlauf wurde beim Spielende gelöscht (keine Einstimmigkeit zur Offenlegung).',
+    viewConvsBtn: '💬 Unterhaltungen ansehen',
+    newGameBtn: '🔄 Neues Spiel starten',
+    convsTitle: 'Unterhaltungen',
+    loadingConvs: 'Unterhaltungen werden geladen…',
+    noConvsYet: 'Noch keine Unterhaltungen.<br>Tippe auf <b>＋</b>, um einen privaten Kanal zu starten.',
+    youPrefix: 'Du',
+    noMessagesShort: '<i>Keine Nachrichten</i>',
+    publicChannelName: '📢 Öffentliche Presse',
+    publicChannelLabel: 'Öffentlicher Kanal',
+    msgPlaceholder: 'Nachricht schreiben…',
+    composerWaiting: 'Warte darauf, dass alle bereit sind…',
+    composerPaused: '⏸️ Spiel pausiert…',
+    convStarted: 'Unterhaltung gestartet. Sag etwas.',
+    newConvTitle: 'Neue Unterhaltung',
+    newConvHint: 'Wähle ein oder mehrere Länder',
+    startConvBtn: 'Unterhaltung starten',
+    onlineStatus: '● Verbunden',
+    offlineStatus: '○ Getrennt',
+    gameModalTitle: 'Spiel',
+    endVoteHint: 'Deine Stimme, wie das Spiel endet — standardmäßig Alleinsieg',
+    readyStatus: '✅ Bereit',
+    waitingStatus: '⌛ Wartet',
+    disconnectedStatus: '— getrennt',
+    voteLabelSolo: '👑 Alleinsieg',
+    voteLabelDraw: '🤝 Unentschieden',
+    voteLabelSurrender: '🏳️ Aufgegeben',
+    voteLabelDrawN: (n) => `🤝 Unentschieden unter ${n}`,
+    confirmNewGame: 'Ein neues Spiel starten? Der Verlauf wird gelöscht und alle wählen erneut ein Land.',
+    toastConnLost: '⚠ Verbindung verloren. Verbinde erneut…',
+    toastCountryJoined: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} hat sich verbunden`,
+    toastCountryLeft: (c) => `${FLAGS[c] || ''} ${countryLabel(c)} hat die Verbindung getrennt`,
+    toastGameReset: '🔄 Spiel neu gestartet — wähle dein Land erneut.',
+    toastGameStarted: '🚀 Alle bereit! Das Spiel hat begonnen.',
+    toastVoteChanged: (c, l) => `${FLAGS[c] || ''} ${countryLabel(c)}: ${l}`,
+    toastNotStarted: '⏳ Das Spiel hat noch nicht begonnen.',
+    toastResetFail: '⚠ Das Spiel konnte nicht neu gestartet werden.',
+    errorInvalidCountry: 'Ungültiges Land.',
+    errorCountryTaken: (c) => `${countryLabel(c)} ist bereits von einem anderen Spieler belegt.`,
+    errorNotStarted: 'Das Spiel hat noch nicht begonnen: warte darauf, dass alle bereit sind.',
+    errorPaused: 'Das Spiel ist pausiert: Es können keine Nachrichten gesendet werden, bis es fortgesetzt wird.',
+    endDeclinedSwitchPrompt: 'Möchtest du deine Stimme zum Spielende ändern, um wirklich weiterzuspielen?',
+    endConditionsNotePlayerPrefersContinue: (c) => `${countryLabel(c)} möchte lieber weiterspielen`,
+    endCancelledDisconnectSurrender: 'eine Macht hat durch Verbindungsabbruch aufgegeben',
+    endCancelledVoteChanged: 'eine Stimme hat sich geändert',
+    endConfirmTitle: '🏁 Die Bedingungen zum Spielende sind erfüllt',
+    endConfirmDescSolo: (c) => `Alleinsieg für ${FLAGS[c] || ''} ${countryLabel(c)}.`,
+    endConfirmDescSoloNoWinner: 'Alle Mächte haben aufgegeben.',
+    endConfirmDescDraw: (n, names) => `Unentschieden unter ${n} Mächten: ${names}.`,
+    endConfirmQuestion: 'Wollt ihr das Spiel hier beenden?',
+    endConfirmYes: '✅ Ja, das Spiel beenden',
+    endConfirmNo: '↩️ Nein, weiterspielen',
+    endConfirmAlreadyConfirmed: 'Du hast bereits bestätigt. Warte auf die anderen…',
+    endConfirmWaitingOthers: 'Warte auf Bestätigung der beteiligten Länder…',
+    pauseHint: 'Spiel pausieren, weil etwas passiert ist? Alle überlebenden Mächte müssen zustimmen.',
+    pauseVoteBtn: '⏸️ Für Pause stimmen',
+    pauseCancelVote: '↩️ Meine Pause-Stimme zurückziehen',
+    pauseTally: (y, t) => `${y}/${t} überlebende Mächte für eine Pause · Einstimmigkeit erforderlich`,
+    pausedTitle: 'Spiel pausiert',
+    pausedDesc: 'Um fortzusetzen, müssen sich alle, die der Pause zugestimmt haben, erneut verbinden und die Fortsetzung bestätigen.',
+    pauseResumeBtn: '▶️ Ich bin zurück — fortsetzen',
+    pauseWaitingOthers: 'Bestätigt. Warte darauf, dass sich die anderen erneut verbinden und bestätigen…',
+    pauseNotInvolved: 'Warte darauf, dass die Mächte, die pausiert haben, sich erneut verbinden und der Fortsetzung zustimmen…',
+    pauseConfirmed: '✅ Bestätigt',
+    pauseWaiting: '⌛ Wartet',
+    pauseNeedsReconnect: '🔌 Muss sich erneut verbinden',
+    toastGamePaused: '⏸️ Das Spiel wurde einvernehmlich pausiert.',
+    toastGameResumed: '▶️ Das Spiel wurde fortgesetzt.',
+  },
+};
+
+let lang = null; // 'en' | 'es' | 'eu' | 'de' — se elige en la primera pantalla
+
+function t(key, ...args) {
+  const dict = I18N[lang] || I18N.en;
+  const entry = dict[key] !== undefined ? dict[key] : I18N.en[key];
+  return typeof entry === 'function' ? entry(...args) : entry;
+}
+
+function countryLabel(c) {
+  const names = COUNTRY_NAMES[lang] || COUNTRY_NAMES.en;
+  return names[c] || c;
+}
+
+// Aplica las traducciones a todos los elementos estáticos marcados con
+// data-i18n, y vuelve a pintar todo lo que se genera dinámicamente.
+function applyStaticI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.innerHTML = t(key);
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('dc_lang', l); } catch (e) { /* modo privado, no pasa nada */ }
+  applyStaticI18n();
+  refreshAllDynamicText();
+  // Si venimos de la pantalla de idioma (primera vez), pasamos a elegir país.
+  if (document.getElementById('lang').classList.contains('active')) {
+    showScreen('join');
+    document.getElementById('join-status').textContent = t('joinContacting');
+    pollJoinStatus();
+  }
+}
+
+// Vuelve a pintar cualquier parte de la interfaz que dependa del idioma,
+// sin perder el estado actual de la partida — se llama tanto al cambiar
+// de idioma como cada vez que llega una actualización del servidor.
+function refreshAllDynamicText() {
+  if (myCountry) {
+    if (document.getElementById('lobby').classList.contains('active')) showLobby();
+    if (document.getElementById('list').classList.contains('active')) showList();
+    if (document.getElementById('gameover').classList.contains('active')) renderGameOverScreen();
+    if (currentKey) { updateChatSub(); }
+  }
+  renderGameModal();
+  renderEndConfirmModal();
+  updateComposerState();
+  renderConvList();
+}
+
 // ══════════════════════════════════════════════════════════
 // STATE
 // ══════════════════════════════════════════════════════════
@@ -524,12 +1289,65 @@ let convs = {};          // key → { key, name, participants:[], messages:[] }
 let currentKey = null;
 let unread = {};         // key → count
 let newChatSel = new Set();
+let wakeLock = null;
+let reconnectTimer = null;
+
+// Estado de la partida (sincronizado desde el servidor)
+let votes = {};        // país → 'solo' | 'draw' | 'draw2'..'draw6' | 'surrender'
+let revealVotes = {};  // país → ¿quiere revelar el historial al terminar?
+let granularDrawVotes = {}; // país → ¿quiere tablas por bandas (2-6) en vez de un botón único?
+let granularDraw = false;   // modo resuelto al empezar la partida
+let playerCount = 0;        // nº de jugadores en la partida, fijado al empezar
+let ready = {};        // país → ¿listo para empezar?
+let gameStarted = false;
+let gameOver = null;   // { result: 'solo'|'draw', winner?, countries?, logs_revealed, full_history? } | null
+
+// Fin de partida pendiente de confirmación unánime.
+let pendingEnd = null;      // { result, winner?, countries? } | null
+let endConfirmations = {};  // país implicado → ¿ha confirmado terminar ya?
+
+// Pausa de la partida.
+let pauseVotes = {};    // país → ¿quiere pausar?
+let paused = false;     // ¿está la partida en pausa ahora mismo?
+let pausers = [];       // países que acordaron la pausa (deben reconectar y confirmar para reanudar)
+let unpauseVotes = {};  // país de `pausers` → ¿ha confirmado reanudar?
+
+function voteLabel(v) {
+  if (v === 'solo') return t('voteLabelSolo');
+  if (v === 'draw') return t('voteLabelDraw');
+  if (v === 'surrender') return t('voteLabelSurrender');
+  if (v && v.startsWith('draw')) return t('voteLabelDrawN', v.slice(4));
+  return v;
+}
 
 // ══════════════════════════════════════════════════════════
 // WEBSOCKET
 // ══════════════════════════════════════════════════════════
+
+// Evita que la pantalla se bloquee sola mientras hay una partida en curso.
+// El navegador libera el wake lock automáticamente al ocultar la pestaña,
+// así que hay que volver a pedirlo cada vez que vuelve a primer plano.
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {
+    // No soportado, denegado, o pestaña no visible: no es crítico, seguimos igual.
+  }
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer) return; // ya hay un intento programado
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (myCountry && (!ws || ws.readyState !== WebSocket.OPEN)) connect(myCountry);
+  }, 3000);
+}
+
 function connect(country) {
   myCountry = country;
+  keepAwake();
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   ws = new WebSocket(`${proto}://${location.host}/ws`);
 
@@ -542,11 +1360,39 @@ function connect(country) {
   };
 
   ws.onclose = () => {
-    toast('⚠ Conexión perdida. Reconectando…');
-    setTimeout(() => { if (ws.readyState !== WebSocket.OPEN) connect(myCountry); }, 3000);
+    toast(t('toastConnLost'));
+    scheduleReconnect();
   };
 
   ws.onerror = () => ws.close();
+}
+
+// Cuando el móvil se desbloquea o la pestaña vuelve a primer plano, los
+// timers en background (como el setTimeout de arriba) pueden llevar rato
+// congelados. En cuanto la pestaña vuelve a ser visible, reconectamos ya
+// mismo en lugar de esperar a que ese timer se despierte por su cuenta.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    keepAwake();
+    if (myCountry && (!ws || ws.readyState !== WebSocket.OPEN)) {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      connect(myCountry);
+    }
+  }
+});
+
+function errorText(msg) {
+  if (msg.code === 'invalid_country') return t('errorInvalidCountry');
+  if (msg.code === 'country_taken') return t('errorCountryTaken', msg.country);
+  if (msg.code === 'not_started') return t('errorNotStarted');
+  if (msg.code === 'paused') return t('errorPaused');
+  return msg.text || '';
+}
+
+function endProposalCancelledReason(code) {
+  if (code === 'disconnect_surrender') return t('endCancelledDisconnectSurrender');
+  if (code === 'vote_changed') return t('endCancelledVoteChanged');
+  return code || '';
 }
 
 function handle(msg) {
@@ -554,13 +1400,36 @@ function handle(msg) {
     case 'joined':
       allCountries = msg.all;
       activeCountries = msg.active;
+      votes = msg.votes || {};
+      revealVotes = msg.reveal_votes || {};
+      granularDrawVotes = msg.granular_draw_votes || {};
+      granularDraw = !!msg.granular_draw;
+      playerCount = msg.player_count || 0;
+      ready = msg.ready || {};
+      gameStarted = !!msg.game_started;
+      gameOver = msg.game_over || null;
+      pendingEnd = msg.pending_end || null;
+      endConfirmations = msg.end_confirmations || {};
+      pauseVotes = msg.pause_votes || {};
+      paused = !!msg.paused;
+      pausers = msg.pausers || [];
+      unpauseVotes = msg.unpause_votes || {};
       ensurePublicConv();
       msg.history.forEach(addMsgToConv);
-      showList();
+      if (gameOver) {
+        showGameOver();
+      } else if (gameStarted) {
+        showList();
+      } else {
+        showLobby();
+      }
+      renderGameModal();
+      if (pendingEnd) openEndConfirmModal();
+      updateComposerState();
       break;
 
     case 'error':
-      toast('⚠ ' + msg.text);
+      toast('⚠ ' + errorText(msg));
       // Re-enable join buttons
       document.querySelectorAll('.cbtn').forEach(b => b.disabled = false);
       break;
@@ -579,24 +1448,167 @@ function handle(msg) {
 
     case 'country_joined':
       activeCountries = msg.active;
-      toast(`${FLAGS[msg.country] || ''} ${msg.country} se ha conectado`);
+      toast(t('toastCountryJoined', msg.country));
       renderConvList();
       updateChatSub();
       break;
 
     case 'country_left':
       activeCountries = msg.active;
-      toast(`${FLAGS[msg.country] || ''} ${msg.country} se ha desconectado`);
+      toast(t('toastCountryLeft', msg.country));
       renderConvList();
       updateChatSub();
       break;
 
     case 'reset':
-      // Server reset history — clear local state
-      Object.keys(convs).forEach(k => { convs[k].messages = []; });
-      if (currentKey) renderMessages();
+      // El servidor ha borrado el historial y liberado todos los asientos:
+      // todo el mundo vuelve a elegir país (puede que quieran cambiar de
+      // potencia). El WebSocket sigue abierto, solo hace falta un 'join' nuevo.
+      votes = msg.votes || {};
+      revealVotes = msg.reveal_votes || {};
+      granularDrawVotes = msg.granular_draw_votes || {};
+      granularDraw = false;
+      playerCount = 0;
+      ready = msg.ready || {};
+      gameStarted = false;
+      gameOver = null;
+      pendingEnd = null;
+      endConfirmations = {};
+      pauseVotes = {};
+      paused = false;
+      pausers = [];
+      unpauseVotes = {};
+      myCountry = null;
+      currentKey = null;
+      convs = {};
+      unread = {};
+      closeGameModal();
+      closeEndConfirmModal();
+
+      document.getElementById('join-status').textContent = t('joinResetStatus');
+      document.getElementById('join-status').className = 'join-status';
+      showScreen('join');
+      pollJoinStatus();
+      toast(t('toastGameReset'));
+      break;
+
+    case 'ready_update':
+      ready = msg.ready;
+      activeCountries = msg.active || activeCountries;
+      renderGameModal();
+      break;
+
+    case 'game_started':
+      gameStarted = true;
+      granularDraw = !!msg.granular_draw;
+      playerCount = msg.player_count || 0;
+      renderGameModal();
+      updateComposerState();
+      toast(t('toastGameStarted'));
+      if (document.getElementById('lobby').classList.contains('active')) {
+        showList();
+      }
+      break;
+
+    case 'votes_update': {
+      const prevVotes = votes;
+      votes = msg.votes;
+      Object.keys(votes).forEach(c => {
+        if (prevVotes[c] !== undefined && prevVotes[c] !== votes[c] && c !== myCountry) {
+          toast(t('toastVoteChanged', c, voteLabel(votes[c])));
+        }
+      });
+      renderGameModal();
+      break;
+    }
+
+    case 'reveal_votes_update':
+      revealVotes = msg.reveal_votes;
+      renderGameModal();
+      break;
+
+    case 'granular_draw_votes_update':
+      granularDrawVotes = msg.granular_draw_votes;
+      renderGameModal();
+      break;
+
+    case 'pause_votes_update':
+      pauseVotes = msg.pause_votes;
+      paused = !!msg.paused;
+      renderGameModal();
+      break;
+
+    case 'game_paused':
+      paused = true;
+      pausers = msg.pausers || [];
+      unpauseVotes = msg.unpause_votes || {};
+      renderGameModal();
+      updateComposerState();
+      toast(t('toastGamePaused'));
+      openGameModal();
+      break;
+
+    case 'unpause_votes_update':
+      unpauseVotes = msg.unpause_votes || {};
+      pausers = msg.pausers || pausers;
+      renderGameModal();
+      break;
+
+    case 'game_resumed':
+      paused = false;
+      pauseVotes = {};
+      pausers = [];
+      unpauseVotes = {};
+      renderGameModal();
+      updateComposerState();
+      toast(t('toastGameResumed'));
+      break;
+
+    case 'end_conditions_met':
+      pendingEnd = { result: msg.result, winner: msg.winner, countries: msg.countries };
+      endConfirmations = msg.confirmations || {};
+      renderGameModal();
+      openEndConfirmModal();
+      if (msg.note_code === 'player_prefers_continue' && msg.note_country) {
+        toast('⚠ ' + t('endConditionsNotePlayerPrefersContinue', msg.note_country));
+      }
+      break;
+
+    case 'end_confirm_update':
+      endConfirmations = msg.confirmations || {};
+      renderEndConfirmModal();
+      renderGameModal();
+      break;
+
+    case 'end_proposal_cancelled':
+      pendingEnd = null;
+      endConfirmations = {};
+      closeEndConfirmModal();
+      renderGameModal();
+      toast('⚠ ' + endProposalCancelledReason(msg.reason_code));
+      break;
+
+    case 'end_declined':
+      if (msg.code === 'switch_prompt') toast(t('endDeclinedSwitchPrompt'));
+      openGameModal();
+      break;
+
+    case 'game_over':
+      gameOver = msg;
+      pendingEnd = null;
+      endConfirmations = {};
+      closeEndConfirmModal();
+      if (msg.logs_revealed && Array.isArray(msg.full_history)) {
+        // Se han revelado todos los mensajes, incluidos los que no viste en su momento
+        msg.full_history.forEach(addMsgToConv);
+      } else if (msg.logs_revealed === false) {
+        convs = {};
+        unread = {};
+      }
       renderConvList();
-      toast('El historial ha sido borrado.');
+      renderGameModal();
+      updateComposerState();
+      showGameOver();
       break;
   }
 }
@@ -610,7 +1622,9 @@ function convKey(participants) {
 
 function ensurePublicConv() {
   if (!convs['public']) {
-    convs['public'] = { key: 'public', name: '📢 Prensa Pública', participants: [], messages: [] };
+    convs['public'] = { key: 'public', name: t('publicChannelName'), participants: [], messages: [] };
+  } else {
+    convs['public'].name = t('publicChannelName');
   }
 }
 
@@ -621,7 +1635,7 @@ function ensureConv(key, fromMsg) {
   const others = parts.filter(c => c !== myCountry);
   convs[key] = {
     key,
-    name: others.map(c => `${FLAGS[c] || ''} ${c}`).join(', '),
+    name: others.map(c => `${FLAGS[c] || ''} ${countryLabel(c)}`).join(', '),
     participants: parts,
     messages: []
   };
@@ -629,7 +1643,11 @@ function ensureConv(key, fromMsg) {
 
 function addMsgToConv(msg) {
   ensureConv(msg.key, msg);
-  convs[msg.key].messages.push(msg);
+  const conv = convs[msg.key];
+  // Evita duplicados si el mensaje ya estaba (p. ej. al recibir el
+  // historial completo revelado al final de la partida).
+  if (msg.id !== undefined && conv.messages.some(m => m.id === msg.id)) return;
+  conv.messages.push(msg);
 }
 
 // ══════════════════════════════════════════════════════════
@@ -640,12 +1658,56 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
 }
 
+function showLobby() {
+  currentKey = null;
+  const dot = document.getElementById('lobby-dot');
+  if (dot) dot.style.background = COLORS[myCountry] || '#888';
+  const title = document.getElementById('lobby-title');
+  if (title) title.textContent = t('lobbyTitle', myCountry);
+  renderGameModal();
+  showScreen('lobby');
+}
+
+function renderGameOverScreen() {
+  if (!gameOver) return;
+  let emoji, title, sub;
+
+  if (gameOver.result === 'solo') {
+    if (gameOver.winner) {
+      emoji = '🏆';
+      title = t('gameoverSoloWinner', gameOver.winner);
+    } else {
+      emoji = '🏳️';
+      title = t('gameoverAllSurrendered');
+    }
+    sub = t('gameoverEndedSub');
+  } else {
+    emoji = '🤝';
+    const names = (gameOver.countries || []).map(c => `${FLAGS[c] || ''} ${countryLabel(c)}`).join(', ');
+    title = t('gameoverDrawTitle', gameOver.countries.length);
+    sub = names;
+  }
+
+  document.getElementById('gameover-emoji').textContent = emoji;
+  document.getElementById('gameover-title').textContent = title;
+  document.getElementById('gameover-sub').textContent = sub;
+  document.getElementById('gameover-logs').textContent = gameOver.logs_revealed
+    ? t('gameoverLogsRevealed')
+    : t('gameoverLogsDeleted');
+}
+
+function showGameOver() {
+  currentKey = null;
+  renderGameOverScreen();
+  showScreen('gameover');
+}
+
 function showList() {
   currentKey = null;
   const dot = document.getElementById('list-dot');
   dot.style.background = COLORS[myCountry] || '#888';
   document.getElementById('list-title').textContent =
-    `${FLAGS[myCountry] || ''} ${myCountry}`;
+    `${FLAGS[myCountry] || ''} ${countryLabel(myCountry)}`;
   renderConvList();
   showScreen('list');
 }
@@ -669,7 +1731,7 @@ function updateChatSub() {
   if (!conv) return;
   const others = conv.participants.filter(c => c !== myCountry);
   if (others.length === 0) {
-    document.getElementById('chat-sub').textContent = 'Canal público';
+    document.getElementById('chat-sub').textContent = t('publicChannelLabel');
     return;
   }
   const parts = others.map(c =>
@@ -685,6 +1747,7 @@ function updateChatSub() {
 // ══════════════════════════════════════════════════════════
 function renderConvList() {
   const el = document.getElementById('conv-list');
+  if (!el) return;
   const sorted = Object.values(convs).sort((a, b) => {
     if (a.key === 'public') return -1;
     if (b.key === 'public') return 1;
@@ -694,15 +1757,15 @@ function renderConvList() {
   });
 
   if (sorted.length === 0) {
-    el.innerHTML = '<div class="empty-state">Aún no hay conversaciones.<br>Pulsa <b>＋</b> para empezar un canal privado.</div>';
+    el.innerHTML = `<div class="empty-state">${t('noConvsYet')}</div>`;
     return;
   }
 
   el.innerHTML = sorted.map(conv => {
     const last = conv.messages.at(-1);
     const preview = last
-      ? esc(last.from === myCountry ? `Tú: ${last.text}` : `${last.from}: ${last.text}`)
-      : '<i>Sin mensajes</i>';
+      ? esc(last.from === myCountry ? `${t('youPrefix')}: ${last.text}` : `${countryLabel(last.from)}: ${last.text}`)
+      : t('noMessagesShort');
     const badgeCount = unread[conv.key] || 0;
     const badge = badgeCount ? `<div class="badge">${badgeCount}</div>` : '';
     const ts = last?.ts || '';
@@ -741,7 +1804,7 @@ function renderMessages() {
   const conv = convs[currentKey];
   if (!conv) { el.innerHTML = ''; return; }
   if (conv.messages.length === 0) {
-    el.innerHTML = '<div class="sys-msg" style="margin-top:20px">Conversación iniciada. Di algo.</div>';
+    el.innerHTML = `<div class="sys-msg" style="margin-top:20px">${t('convStarted')}</div>`;
     return;
   }
   el.innerHTML = conv.messages.map(m => msgHTML(m)).join('');
@@ -759,7 +1822,7 @@ function msgHTML(msg) {
   const mine = msg.from === myCountry;
   const color = COLORS[msg.from] || '#888';
   const senderEl = mine ? '' :
-    `<div class="msg-sender" style="color:${color}">${FLAGS[msg.from] || ''} ${msg.from}</div>`;
+    `<div class="msg-sender" style="color:${color}">${FLAGS[msg.from] || ''} ${countryLabel(msg.from)}</div>`;
   const leftBorder = mine ? '' : `border-left-color:${color};`;
   const textEsc = esc(msg.text);
   return `<div class="msg-wrap ${mine ? 'mine' : 'theirs'}">
@@ -777,10 +1840,29 @@ function scrollBottom() {
 // ══════════════════════════════════════════════════════════
 // SEND MESSAGE
 // ══════════════════════════════════════════════════════════
+function updateComposerState() {
+  const input = document.getElementById('msg-input');
+  const btn = document.querySelector('.send-btn');
+  if (!input || !btn) return;
+  const notStarted = !gameStarted && !gameOver;
+  const locked = notStarted || paused;
+  input.disabled = locked;
+  btn.disabled = locked;
+  input.placeholder = paused ? t('composerPaused') : (notStarted ? t('composerWaiting') : t('msgPlaceholder'));
+}
+
 function sendMessage() {
   const input = document.getElementById('msg-input');
   const text = input.value.trim();
   if (!text || !ws || ws.readyState !== WebSocket.OPEN || !currentKey) return;
+  if (!gameStarted && !gameOver) {
+    toast(t('toastNotStarted'));
+    return;
+  }
+  if (paused) {
+    toast('⚠ ' + t('errorPaused'));
+    return;
+  }
 
   const conv = convs[currentKey];
   const to = currentKey === 'public' ? [] : conv.participants.filter(c => c !== myCountry);
@@ -799,16 +1881,14 @@ function renderJoin(active, all) {
     <button class="cbtn ${active.includes(c) ? 'taken' : ''}" onclick="joinAs('${c}')">
       <span class="flag">${FLAGS[c] || '🌍'}</span>
       <div class="cinfo">
-        <div class="cname">${c}</div>
-        ${active.includes(c) ? '<div class="ctaken">En juego</div>' : ''}
+        <div class="cname">${countryLabel(c)}</div>
+        ${active.includes(c) ? `<div class="ctaken">${t('joinTaken')}</div>` : ''}
       </div>
     </button>`).join('');
 
   const count = active.length;
   document.getElementById('join-status').textContent =
-    count === 0
-      ? 'Ninguna potencia conectada aún'
-      : `${count} de ${all.length} potencias en juego`;
+    count === 0 ? t('joinNoneConnected') : t('joinCountOf', count, all.length);
   document.getElementById('join-status').className = 'join-status';
 }
 
@@ -820,12 +1900,10 @@ async function pollJoinStatus() {
     const { active, all } = await res.json();
     renderJoin(active, all);
   } catch {
-    document.getElementById('join-status').textContent =
-      'No se puede conectar con el servidor. ¿Estás en el hotspot correcto?';
+    document.getElementById('join-status').textContent = t('joinErrorConnect');
     document.getElementById('join-status').className = 'join-status error';
     document.getElementById('country-grid').innerHTML =
-      '<div style="grid-column:span 2;text-align:center;color:var(--text-dim);font-size:0.82rem;padding:20px 0;line-height:1.8">' +
-      'Verifica que estás conectado al hotspot del servidor e inténtalo de nuevo.</div>';
+      `<div style="grid-column:span 2;text-align:center;color:var(--text-dim);font-size:0.82rem;padding:20px 0;line-height:1.8">${t('joinErrorHint')}</div>`;
   }
   if (document.getElementById('join').classList.contains('active')) {
     joinPollTimer = setTimeout(pollJoinStatus, 3000);
@@ -835,7 +1913,14 @@ async function pollJoinStatus() {
 function joinAs(country) {
   clearTimeout(joinPollTimer);
   document.querySelectorAll('.cbtn').forEach(b => b.disabled = true);
-  connect(country);
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    // Ya había una conexión abierta (p. ej. tras reiniciar la partida):
+    // la reutilizamos y solo mandamos un 'join' nuevo, sin reconectar.
+    myCountry = country;
+    ws.send(JSON.stringify({ type: 'join', country }));
+  } else {
+    connect(country);
+  }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -864,8 +1949,8 @@ function renderModal() {
       onclick="toggleNewChatSel('${c}')">
       <span class="flag">${FLAGS[c] || '🌍'}</span>
       <div class="mi-info">
-        <div class="mi-name">${c}</div>
-        <div class="mi-status">${online ? '● Conectado' : '○ Desconectado'}</div>
+        <div class="mi-name">${countryLabel(c)}</div>
+        <div class="mi-status">${online ? t('onlineStatus') : t('offlineStatus')}</div>
       </div>
       ${sel ? '<span class="mi-check">✓</span>' : ''}
     </div>`;
@@ -887,6 +1972,336 @@ function createConv() {
   closeModal();
   renderConvList();
   showChat(key);
+}
+
+// ══════════════════════════════════════════════════════════
+// GAME / VOTING (listos para empezar, revelar historial, final de partida)
+// ══════════════════════════════════════════════════════════
+function openGameModal() {
+  renderGameModal();
+  document.getElementById('game-modal').classList.add('open');
+}
+function closeGameModal() {
+  document.getElementById('game-modal').classList.remove('open');
+}
+function handleGameModalClick(e) {
+  if (e.target === document.getElementById('game-modal')) closeGameModal();
+}
+
+function setReady(value) {
+  if (gameStarted || gameOver || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'ready', value }));
+}
+
+function castRevealVote(value) {
+  if (gameStarted || gameOver || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'reveal_vote', value }));
+}
+
+function castVote(choice) {
+  if (!gameStarted || gameOver || paused || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'vote', choice }));
+}
+
+function castGranularVote(value) {
+  if (gameStarted || gameOver || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'granular_draw_vote', value }));
+}
+
+function castPauseVote(value) {
+  if (!gameStarted || gameOver || paused || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'pause_vote', value }));
+}
+
+function castUnpauseVote(value) {
+  if (!paused || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'unpause_vote', value }));
+}
+
+function confirmEnd(value) {
+  if (!pendingEnd || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'confirm_end', value }));
+}
+
+function confirmNewGame() {
+  if (!confirm(t('confirmNewGame'))) return;
+  fetch('/reset', { method: 'POST' }).catch(() => toast('⚠ ' + t('toastResetFail')));
+  closeGameModal();
+}
+
+function updateGameBtn() {
+  const btn = document.getElementById('game-btn');
+  if (!btn) return;
+  btn.classList.remove('pending-end', 'game-paused');
+  btn.onclick = openGameModal;
+  if (paused) {
+    btn.textContent = '⏸️';
+    btn.style.borderColor = 'var(--red)';
+    btn.classList.add('game-paused');
+  } else if (pendingEnd) {
+    btn.textContent = '🏁';
+    btn.style.borderColor = 'var(--gold)';
+    btn.classList.add('pending-end');
+    btn.onclick = openEndConfirmModal;
+  } else if (gameOver) {
+    btn.textContent = '🏆';
+    btn.style.borderColor = 'var(--gold)';
+  } else if (!gameStarted) {
+    btn.textContent = '🚦';
+    btn.style.borderColor = 'var(--gold)';
+  } else {
+    btn.textContent = '⚖️';
+    btn.style.borderColor = 'var(--border)';
+  }
+  btn.title = t('gameModalTitle');
+}
+
+function renderGameBanner() {
+  const slot = document.getElementById('game-banner-slot');
+  if (!slot) return;
+  if (!gameOver) { slot.innerHTML = ''; return; }
+
+  let title, sub;
+  if (gameOver.result === 'solo') {
+    title = gameOver.winner
+      ? `🏆 ${t('gameoverSoloWinner', gameOver.winner)}`
+      : `🏳️ ${t('gameoverAllSurrendered')}`;
+    sub = t('gameoverEndedSub');
+  } else {
+    const names = (gameOver.countries || []).map(c => `${FLAGS[c] || ''} ${countryLabel(c)}`).join(', ');
+    title = `🤝 ${t('gameoverDrawTitle', gameOver.countries.length)}`;
+    sub = names;
+  }
+  const logsLine = gameOver.logs_revealed ? t('gameoverLogsRevealed') : t('gameoverLogsDeleted');
+
+  slot.innerHTML = `<div class="game-banner">
+    <div class="gb-title">${title}</div>
+    <div class="gb-sub">${sub}</div>
+    <div class="gb-sub" style="margin-top:4px">${logsLine}</div>
+  </div>`;
+}
+
+function renderLobbySection() {
+  const btn = document.getElementById('lobby-ready-btn');
+  if (!btn) return; // la pantalla de lobby no está en el DOM en este momento
+
+  const mine = ready[myCountry] || false;
+  btn.textContent = mine ? t('lobbyReadyBtnReady') : t('lobbyReadyBtnNotReady');
+  btn.classList.toggle('is-ready', mine);
+
+  const readyCount = activeCountries.filter(c => ready[c]).length;
+  const tally = document.getElementById('ready-tally');
+  if (tally) {
+    tally.textContent = activeCountries.length
+      ? t('lobbyTally', readyCount, activeCountries.length)
+      : t('lobbyTallyWaiting');
+  }
+}
+
+function renderRevealSection() {
+  const opts = document.getElementById('reveal-vote-options');
+  if (!opts) return;
+  const locked = gameStarted || !!gameOver;
+  const mine = revealVotes[myCountry] ?? false;
+  opts.innerHTML = [false, true].map(v => `
+    <div class="modal-item ${mine === v ? 'selected' : ''} ${locked ? 'offline' : ''}"
+      onclick="castRevealVote(${v})">
+      <div class="mi-info"><div class="mi-name">${v ? t('revealTrueLabel') : t('revealFalseLabel')}</div></div>
+      ${mine === v ? '<span class="mi-check">✓</span>' : ''}
+    </div>`).join('');
+
+  const yesCount = Object.values(revealVotes).filter(Boolean).length;
+  const total = allCountries.length || 7;
+  const tally = document.getElementById('reveal-vote-tally');
+  if (tally) tally.textContent = locked ? t('revealTallyLocked', yesCount, total) : t('revealTallyOpen', yesCount, total);
+}
+
+function renderGranularSection() {
+  const opts = document.getElementById('granular-vote-options');
+  if (!opts) return;
+  const locked = gameStarted || !!gameOver;
+  const mine = granularDrawVotes[myCountry] ?? false;
+  opts.innerHTML = [false, true].map(v => `
+    <div class="modal-item ${mine === v ? 'selected' : ''} ${locked ? 'offline' : ''}"
+      onclick="castGranularVote(${v})">
+      <div class="mi-info"><div class="mi-name">${v ? t('granularTrueLabel') : t('granularFalseLabel')}</div></div>
+      ${mine === v ? '<span class="mi-check">✓</span>' : ''}
+    </div>`).join('');
+
+  const yesCount = Object.values(granularDrawVotes).filter(Boolean).length;
+  const total = allCountries.length || 7;
+  const tally = document.getElementById('granular-vote-tally');
+  if (tally) {
+    const modeText = granularDraw
+      ? t('granularModeBands', Math.max(playerCount - 1, 2))
+      : t('granularModeSingle');
+    tally.textContent = locked ? t('granularTallyLocked', modeText) : t('granularTallyOpen', yesCount, total);
+  }
+}
+
+function renderVoteSection() {
+  const myVote = votes[myCountry] || 'solo';
+  let choices;
+  if (granularDraw) {
+    // Tablas de 2 a N-1 bandas, N = jugadores en esta partida — pero con
+    // solo 2 jugadores se permite igualmente el 2-way (p. ej. un
+    // estancamiento donde nadie quiere rendirse).
+    const maxDraw = Math.max(playerCount - 1, 2);
+    choices = ['solo'];
+    for (let k = 2; k <= maxDraw; k++) choices.push('draw' + k);
+    choices.push('surrender');
+  } else {
+    choices = ['solo', 'draw', 'surrender'];
+  }
+  document.getElementById('game-vote-options').innerHTML = choices.map(choice => `
+    <div class="modal-item ${myVote === choice ? 'selected' : ''} ${(gameOver || paused) ? 'offline' : ''}"
+      onclick="castVote('${choice}')">
+      <div class="mi-info"><div class="mi-name">${voteLabel(choice)}</div></div>
+      ${myVote === choice ? '<span class="mi-check">✓</span>' : ''}
+    </div>`).join('');
+}
+
+function renderPauseSection() {
+  const sec = document.getElementById('pause-section');
+  if (!sec) return;
+  if (!gameStarted || gameOver) { sec.innerHTML = ''; return; }
+
+  if (paused) {
+    const rows = pausers.map(c => {
+      const online = activeCountries.includes(c);
+      const agreed = !!unpauseVotes[c];
+      const statusText = !online ? t('pauseNeedsReconnect') : (agreed ? t('pauseConfirmed') : t('pauseWaiting'));
+      return `<div class="status-row ${online ? '' : 'offline'}">
+        <span class="sr-flag">${FLAGS[c] || ''}</span>
+        <span class="sr-name">${countryLabel(c)}</span>
+        <span class="sr-vote">${statusText}</span>
+      </div>`;
+    }).join('');
+
+    const isPauser = pausers.includes(myCountry);
+    const mineAgreed = !!unpauseVotes[myCountry];
+    let actionsHtml;
+    if (isPauser && !mineAgreed) {
+      actionsHtml = `<button class="gameover-btn" style="margin-top:0" onclick="castUnpauseVote(true)">${t('pauseResumeBtn')}</button>`;
+    } else if (isPauser) {
+      actionsHtml = `<div class="modal-hint">${t('pauseWaitingOthers')}</div>`;
+    } else {
+      actionsHtml = `<div class="modal-hint">${t('pauseNotInvolved')}</div>`;
+    }
+
+    sec.innerHTML = `
+      <div class="game-banner paused-banner">
+        <div class="gb-title">⏸ ${t('pausedTitle')}</div>
+        <div class="gb-sub">${t('pausedDesc')}</div>
+      </div>
+      <div class="status-list" style="max-height:none">${rows}</div>
+      <div style="margin-bottom:16px">${actionsHtml}</div>
+      <hr class="section-sep">
+    `;
+  } else {
+    const mine = !!pauseVotes[myCountry];
+    const active = activeCountries.filter(c => (votes[c] || 'solo') !== 'surrender');
+    const yes = active.filter(c => pauseVotes[c]).length;
+    sec.innerHTML = `
+      <div class="modal-hint">${t('pauseHint')}</div>
+      <div class="modal-list" style="margin-bottom:4px">
+        <div class="modal-item ${mine ? 'selected' : ''}" onclick="castPauseVote(${!mine})">
+          <div class="mi-info"><div class="mi-name">${mine ? t('pauseCancelVote') : t('pauseVoteBtn')}</div></div>
+          ${mine ? '<span class="mi-check">✓</span>' : ''}
+        </div>
+      </div>
+      <div class="modal-hint" style="margin-top:0">${t('pauseTally', yes, active.length)}</div>
+      <hr class="section-sep">
+    `;
+  }
+}
+
+function renderStatusList() {
+  const html = allCountries.map(c => {
+    const online = activeCountries.includes(c);
+    let statusText;
+    if (!gameStarted) {
+      statusText = online ? (ready[c] ? t('readyStatus') : t('waitingStatus')) : t('disconnectedStatus');
+    } else {
+      statusText = voteLabel(votes[c] || 'solo');
+    }
+    return `<div class="status-row ${online ? '' : 'offline'}">
+      <span class="sr-flag">${FLAGS[c] || ''}</span>
+      <span class="sr-name">${countryLabel(c)}</span>
+      <span class="sr-vote">${statusText}</span>
+    </div>`;
+  }).join('');
+
+  // Puede haber dos sitios donde mostrar el mismo estado: el modal de
+  // partida (una vez empezada) y la pantalla de lobby (antes de empezar).
+  const modalList = document.getElementById('game-status-list');
+  if (modalList) modalList.innerHTML = html;
+  const lobbyList = document.getElementById('lobby-status-list');
+  if (lobbyList) lobbyList.innerHTML = html;
+}
+
+function renderGameModal() {
+  if (!lang) return; // aún no se ha elegido idioma, nada que pintar todavía
+  renderGameBanner();
+  renderLobbySection();
+  renderRevealSection();
+  renderGranularSection();
+  renderPauseSection();
+
+  const endSection = document.getElementById('end-vote-section');
+  if (endSection) endSection.style.display = gameStarted ? '' : 'none';
+  if (gameStarted) renderVoteSection();
+
+  renderStatusList();
+  updateGameBtn();
+}
+
+// ══════════════════════════════════════════════════════════
+// END-OF-GAME CONFIRMATION MODAL
+// ══════════════════════════════════════════════════════════
+function openEndConfirmModal() {
+  renderEndConfirmModal();
+  document.getElementById('end-confirm-modal').classList.add('open');
+}
+function closeEndConfirmModal() {
+  document.getElementById('end-confirm-modal').classList.remove('open');
+}
+function handleEndConfirmModalClick(e) {
+  if (e.target === document.getElementById('end-confirm-modal')) closeEndConfirmModal();
+}
+
+function describePendingEnd(p) {
+  if (!p) return '';
+  if (p.result === 'solo') {
+    return p.winner ? t('endConfirmDescSolo', p.winner) : t('endConfirmDescSoloNoWinner');
+  }
+  const names = (p.countries || []).map(c => `${FLAGS[c] || ''} ${countryLabel(c)}`).join(', ');
+  return t('endConfirmDescDraw', (p.countries || []).length, names);
+}
+
+function renderEndConfirmModal() {
+  const modal = document.getElementById('end-confirm-modal');
+  if (!modal || !lang) return;
+  if (!pendingEnd) { modal.classList.remove('open'); return; }
+  document.getElementById('end-confirm-desc').textContent =
+    `${describePendingEnd(pendingEnd)} ${t('endConfirmQuestion')}`;
+  const confirmers = Object.keys(endConfirmations);
+  document.getElementById('end-confirm-status').innerHTML = confirmers.map(c => `
+    <div class="status-row">
+      <span class="sr-flag">${FLAGS[c] || ''}</span>
+      <span class="sr-name">${countryLabel(c)}</span>
+      <span class="sr-vote">${endConfirmations[c] ? t('pauseConfirmed') : t('pauseWaiting')}</span>
+    </div>`).join('');
+  const actions = document.getElementById('end-confirm-actions');
+  if (confirmers.includes(myCountry) && !endConfirmations[myCountry]) {
+    actions.innerHTML = `
+      <button class="gameover-btn" onclick="confirmEnd(true)">${t('endConfirmYes')}</button>
+      <button class="reset-btn-outline" onclick="confirmEnd(false)">${t('endConfirmNo')}</button>`;
+  } else if (confirmers.includes(myCountry)) {
+    actions.innerHTML = `<div class="modal-hint">${t('endConfirmAlreadyConfirmed')}</div>`;
+  } else {
+    actions.innerHTML = `<div class="modal-hint">${t('endConfirmWaitingOthers')}</div>`;
+  }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -932,7 +2347,20 @@ if (window.visualViewport) {
 // ══════════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════════
-pollJoinStatus();
+// Si este dispositivo ya eligió idioma antes (p. ej. tras recargar la
+// página o reconectar), lo recordamos y saltamos directos a elegir país.
+let savedLang = null;
+try { savedLang = localStorage.getItem('dc_lang'); } catch (e) { /* modo privado */ }
+if (savedLang && I18N[savedLang]) {
+  lang = savedLang;
+  applyStaticI18n();
+  showScreen('join');
+  document.getElementById('join-status').textContent = t('joinContacting');
+  pollJoinStatus();
+} else {
+  // De momento solo mostramos la pantalla de idioma; setLang() se encarga
+  // del resto en cuanto el jugador elija uno.
+}
 </script>
 </body>
 </html>
